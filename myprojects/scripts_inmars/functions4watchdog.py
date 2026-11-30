@@ -2,7 +2,7 @@
 # at APEX. Main function to use is __watchdog_run()
 
 # Initialize watchdog variables
-__watchdog_figure = None
+__watchdog_MPL_figure = None
 
 
 
@@ -127,7 +127,7 @@ def __watchdog_readblacklist(fe='LFA', returnDict=False):
 
 
 
-def __watchdog_figure_update(fig=__watchdog_figure, pausetime=0.1):
+def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
     """
     Updates global figure for watchdog
 
@@ -142,7 +142,7 @@ def __watchdog_figure_update(fig=__watchdog_figure, pausetime=0.1):
 
 
 
-def __watchdog_figure_flash(fig=__watchdog_figure, textstr='', fontsize=20,
+def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
                             flashcolor='yellow', offcolor='black', n_flashes=5,
                             flashtime=0.5, backtoblack=True):
     """
@@ -190,7 +190,7 @@ def __watchdog_figure_flash(fig=__watchdog_figure, textstr='', fontsize=20,
 
 
 
-def __watchdog_figure_text(fig=__watchdog_figure, textstr='', fontsize=20, facecolor='green', duration=10, backtoblack=True):
+def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, facecolor='green', duration=10, backtoblack=True):
     """
     Updates global figure with a text in front of a facecolor face for duration
 
@@ -577,7 +577,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
     # check blacklist
     __watchdog_checkblacklist()
 
-    global __watchdog_figure
+    global __watchdog_MPL_figure
     fe = str.upper(fe)
 
     if timeout=='default':
@@ -589,16 +589,16 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
     # Initialize figure and assign to global variable
     if doPlot:
         # if unassigned
-        if __watchdog_figure==None:
-            __watchdog_figure = plt.figure(figsize=(10,10))
-            __watchdog_figure.show()
+        if __watchdog_MPL_figure==None:
+            __watchdog_MPL_figure = plt.figure(figsize=(10,10))
+            __watchdog_MPL_figure.show()
 
         else:
             # if Window closed, reopen
-            if __watchdog_figure.canvas.manager.window==None:
-                __watchdog_figure = None
-                __watchdog_figure = plt.figure(figsize=(10,10))
-                __watchdog_figure.show()
+            if __watchdog_MPL_figure.canvas.manager.window==None:
+                __watchdog_MPL_figure = None
+                __watchdog_MPL_figure = plt.figure(figsize=(10,10))
+                __watchdog_MPL_figure.show()
             else:
                 # keep using same figure with opened window
                 pass
@@ -609,16 +609,16 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
         __watchdog_printlogo()
         info('Watchdog in single-run mode for %s.'%fe)
         calscan_list, fsweep_list, wscan_list = __watchdog_findCalScans(fe=fe)
-        __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_figure)
-        __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_figure)
+        __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
 
     if mode=='loop':
         # print logo
         __watchdog_printlogo()
         info('Watchdog in loop mode for %s, CTRL+C to exit!'%fe)
         calscan_list, fsweep_list, wscan_list = __watchdog_findCalScans(fe=fe)
-        __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_figure)
-        __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_figure)
+        __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         info('Checking back in 5 seconds...')
         time_0 = time.time()
         print('')
