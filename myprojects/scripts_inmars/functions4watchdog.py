@@ -1,8 +1,9 @@
 # Module to find and reduce calibrations upon new scan arrival for watchdog
-# at APEX
+# at APEX. Main function to use is __watchdog_run()
 
-# Initialize figure variable
+# Initialize watchdog variables
 __watchdog_figure = None
+
 
 
 def __watchdog_timeout_handler(signum, frame):
@@ -11,6 +12,8 @@ def __watchdog_timeout_handler(signum, frame):
 
 
 def __watchdog_checkblacklist():
+    """Creates hidden watchdog directory and blacklist if non-existent"""
+
     # Create watchdog folder for blacklist and others
     if os.path.exists('./.watchdog')==False:
         os.makedirs('./.watchdog')
@@ -20,13 +23,31 @@ def __watchdog_checkblacklist():
         with open('./.watchdog/watchdog_blacklist.csv', 'w') as f:
             f.write('# List of calibration scans that have failed\n')
             f.write('# in their reduction to avoid reducing them again\n')
+            # Leave the following spacing untouched! Allows easy reading
+            # of blacklist
             f.write('# scan , fe , type           , timeout, error                    , errordescription\n')
             f.close()
 
 
 
 def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
+    """
+    Writes scan with all required info into blacklist
+
+    @param scan: scan number to write
+    @type scan: int
+    @param fe: frontend
+    @type fe: str
+    @param caltype: type of calibration; Fsweep, WireScan, Pointing (UNDER DEV), Focus (UNDER DEV)
+    @type caltype: str
+    @param error: error or exception raised during reduction. Can be just a string.
+    @type error: Exception/error or str
+    @param timeout: if error is TimeoutError, the time out time
+    @type timeout: float/int
+    """
     fe = str.upper(fe)
+    assert fe in ['LFA', 'HFA']
+
     # Create Blacklist if non-existent
     __watchdog_checkblacklist()
 
@@ -59,6 +80,17 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
 
 
 def __watchdog_readblacklist(fe='LFA', returnDict=False):
+    """
+    Reads blacklist from nominal file and directory to retrieve calibration
+    reductions that have already failed in the past for the given frontend.
+    Can return a dictionary with all information if param returnDict==True.
+
+    @param fe: frontend
+    @type fe: str
+    @param returnDict: return dictionary with full blacklist info or not
+    @param returnDict: bool
+    @return: list (returnDict==False) or dictionary (returnDict==True)
+    """
     fe = str.upper(fe)
 
     # Create Blacklist if non-existent
@@ -96,13 +128,44 @@ def __watchdog_readblacklist(fe='LFA', returnDict=False):
 
 
 def __watchdog_figure_update(fig=__watchdog_figure, pausetime=0.1):
+    """
+    Updates global figure for watchdog
+
+    @param fig: figure to update
+    @type fig: matplotlib figure instance
+    @param pausetime: time to pause code and allow update to go through
+    @type pausetime: float
+    """
     fig.canvas.draw()
     fig.canvas.flush_events()
     plt.pause(pausetime)
 
 
 
-def __watchdog_figure_flash(fig, textstr='', fontsize=20, flashcolor='yellow', flashtime=0.5, backtoblack=True):
+def __watchdog_figure_flash(fig=__watchdog_figure, textstr='', fontsize=20,
+                            flashcolor='yellow', offcolor='black', n_flashes=5,
+                            flashtime=0.5, backtoblack=True):
+    """
+    Flashes global figure for watchdog with a text, going from flashcolor to
+    offcolor n_flashes times, each of which lasts 2*flashtime.
+
+    @param fig: figure to update
+    @type fig: matplotlib figure instance
+    @param textstr: Optional text to display centered while flashing
+    @type textstr: str
+    @param fontsize: font size for string
+    @type fontsize: int
+    @param flashcolor: 'on' color to flash accepted by matplotlib
+    @type flashcolor: str
+    @param offcolor: 'off' color when flash if off, accepted by matplotlib
+    @type offcolor: str
+    @param n_flashes: number of flashes to execute (1 flash = on+off)
+    @type n_flashes: int
+    @param flashtime: how long each color lasts (on or off!)
+    @type flashtime: float
+    @param backtoblack: Whether to leave mpl settings in black at end, def True
+    @type backtoblack: bool
+    """
     assert type(textstr)==str
     bbox=dict(
         facecolor='black',
@@ -110,25 +173,40 @@ def __watchdog_figure_flash(fig, textstr='', fontsize=20, flashcolor='yellow', f
         linewidth=1,
         boxstyle='square,pad=0.3'
     )
-    frames = np.arange(5)
+    frames = np.arange(n_flashes)
     for frame in frames:
         if frame % 2 == 0:
             color = flashcolor
         else:
-            color = 'black'
+            color = offcolor
         fig.clf()
         fig.set_facecolor(color)
-        fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, horizontalalignment='center', color='white')
-        fig.canvas.draw()
-        fig.canvas.flush_events()
-        plt.pause(flashtime)
+        if textstr!='':
+            fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, horizontalalignment='center', color='white')
+        __watchdog_figure_update(fig=fig, pausetime=flashtime)
 
     if backtoblack:
         fig.set_facecolor('black')
 
 
 
-def __watchdog_figure_text(fig, textstr='', fontsize=20, facecolor='green', backtoblack=True, duration=10):
+def __watchdog_figure_text(fig=__watchdog_figure, textstr='', fontsize=20, facecolor='green', duration=10, backtoblack=True):
+    """
+    Updates global figure with a text in front of a facecolor face for duration
+
+    @param fig: figure to update
+    @type fig: matplotlib figure instance
+    @param textstr: optional text to display centered in figure
+    @type textstr: str
+    @param fontsize: font size for string
+    @type fontsize: int
+    @param facecolor: background color accepted by matplotlib
+    @type facecolor: str
+    @param duration: duration of text on figure
+    @type duration: int/float
+    @param backtoblack: Whether to leave mpl settings in black at end, def True
+    @type backtoblack: bool
+    """    
     assert type(textstr)==str
     bbox=dict(
         facecolor='black',
@@ -138,16 +216,24 @@ def __watchdog_figure_text(fig, textstr='', fontsize=20, facecolor='green', back
     )
     fig.clf()
     fig.set_facecolor(facecolor)
-    fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, horizontalalignment='center', color='white')
-    fig.canvas.draw()
-    fig.canvas.flush_events()
-    plt.pause(duration)
+    if textstr!='':
+        fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, horizontalalignment='center', color='white')
+    __watchdog_figure_update(fig=fig, pausetime=duration)
     if backtoblack:
         fig.set_facecolor('black')
 
 
 
 def __watchdog_findCalScans(fe='LFA', verbose=False):
+    """ 
+    Reads Obslogs and finds all calibration scans for chosen frontend
+
+    @param fe: frontend, LFA or HFA
+    @type fe: str
+    @param verbose: print scan selection list or not (default False)
+    @type verbose: bool
+    @return: 3-tuple: list of calibration scans, Fsweeps, and WireScans
+    """
     fe = str.upper(fe)
     assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
 
@@ -253,7 +339,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 
                     # if is finished but blacklisted for timeout, mention
                     elif '-999' not in duration and scan_int in blacklist:
-                        message += 'REDUCTION TIMEOUT'.ljust(15) + ' | '
+                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
                         message += comment
 
                     # if ongoing, don't add
@@ -447,6 +533,19 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
 
 
+def __watchdog_printlogo():
+    watchdog_logo = \
+    """
+    ================================
+    ░█░█░█▀█░▀█▀░█▀▀░█░█░█▀▄░█▀█░█▀▀
+    ░█▄█░█▀█░░█░░█░░░█▀█░█░█░█░█░█░█
+    ░▀░▀░▀░▀░░▀░░▀▀▀░▀░▀░▀▀░░▀▀▀░▀▀▀
+    ================================
+    """
+    print(watchdog_logo)
+
+
+
 def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstloop=True):
     assert str.upper(fe) in ['LFA', 'HFA'], 'fe must be LFA or HFA'
 
@@ -506,18 +605,24 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
 
 
     if mode=='single':
+        # print logo
+        __watchdog_printlogo()
         info('Watchdog in single-run mode for %s.'%fe)
         calscan_list, fsweep_list, wscan_list = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_figure)
 
     if mode=='loop':
+        # print logo
+        __watchdog_printlogo()
         info('Watchdog in loop mode for %s, CTRL+C to exit!'%fe)
         calscan_list, fsweep_list, wscan_list = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_figure)
         info('Checking back in 5 seconds...')
         time_0 = time.time()
+        print('')
+        print('')
         print('')
         while True:
             time_current = time.time()

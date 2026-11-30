@@ -261,13 +261,15 @@ def calculate_padding(dX, dY, dC=15./60., max_angle=15.0):
     """
     Calculate symmetric padding for an OTF map.
 
-    dX, dY : nominal map dimensions [degrees]
-    dC     : square camera FOV side [degrees]
-    max_angle : maximum OTF inclination [degrees]
-
-    Returns
-    -------
-    padX, padY : padding on each side [degrees]
+    @param dX: nominal map X dimension (deg)
+    @type dX: float
+    @param dY: nominal map Y dimension (deg)
+    @type dY: float
+    @param dC: square AMKID FOV size (degrees, default 15.0 arcmin)
+    @type dC: float
+    @param max_angle: maximum OTF inclination (deg)
+    @type max_angle: float
+    @return: padX, padY tuple of padding per axis
     """
 
     # Camera-center trajectory dimensions
