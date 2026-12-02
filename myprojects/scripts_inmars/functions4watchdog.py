@@ -23,10 +23,12 @@ def __watchdog_figure_ensure():
     """ Ensures watchdog figure is plottable and exists """
 
     global __watchdog_MPL_figure
+    figtitle = "Global Watchdog MPL Figure"
 
     # if unassigned
     if __watchdog_MPL_figure==None:
         __watchdog_MPL_figure = plt.figure(figsize=(10,10))
+        __watchdog_MPL_figure.canvas.set_window_title(figtitle)
         __watchdog_MPL_figure.show()
         plt.pause(0.1)
     
@@ -35,6 +37,7 @@ def __watchdog_figure_ensure():
         if __watchdog_MPL_figure.canvas.manager.window==None:
             __watchdog_MPL_figure = None
             __watchdog_MPL_figure = plt.figure(figsize=(10,10))
+            __watchdog_MPL_figure.canvas.set_window_title(figtitle)
             __watchdog_MPL_figure.show()
             plt.pause(0.1)
         else:
