@@ -292,9 +292,6 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
             timeout = str(int(timeout)).ljust(7)
             errorstr = errorstr.ljust(25)
 
-            myannouncement = 'Writing scan %i (%s %s) to blacklist!'%(scan, fe, caltype)
-            __watchdog_announce(myannouncement, skip='below')
-
             f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype2write, timeout, errorstr, errordesc))
             f.close()
 
@@ -745,23 +742,31 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
 
         except AssertionError:
             temp.alarm(0)
+            errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
+            errorstr += '\n\nException was: \nNotFsweep: scan does not exist or is not an Fsweep'
+            errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(fsweep, fe)
+            __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(fsweep,fe,'Fsweep','NotFsweep',0)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
-                errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
-                errorstr += '\n\nException was: \nNotFsweep: scan does not exist or is not an Fsweep'
                 __watchdog_figure_flash(fig=fig, text=errorstr , flashcolor='red')
+            # scan blankspace
+            print('\n\n\n')
         
         except TimeoutError as e:
             temp.alarm(0)
+            errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
+            exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
+            errorstr += '\n\nException was: \n%s'%exceptstr
+            errorstr += '\nAt a timeout of %i s'%timeout
+            errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(fsweep, fe)
+            __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,timeout)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
-                errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
-                exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
-                errorstr += '\n\nException was: \n%s'%exceptstr
-                errorstr += '\nAt a timeout of %i s'%timeout
                 __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
+            # scan blankspace
+            print('\n\n\n')
         
         except Exception as e:
             temp.alarm(0)
@@ -771,13 +776,17 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 pass
 
             else:
+                errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
+                exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
+                errorstr += '\n\nException was: \n%s'%exceptstr
+                errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(fsweep, fe)
+                __watchdog_announce(errorstr)
                 __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
-                    exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
-                    errorstr += '\n\nException was: \n%s'%exceptstr
                     __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
+                # scan blankspace
+                print('\n\n\n')
         
         finally:
             temp.alarm(0)
@@ -865,23 +874,29 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
         except AssertionError:
             temp.alarm(0)
+            errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
+            errorstr += '\n\nException was: \nNotWireScan: scan does not exist or is not a WireScan'
+            errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(wscan, fe)
             __watchdog_write_to_blacklist(wscan,fe,'WireScan','NotWireScan',0)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
-                errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
-                errorstr += '\n\nException was: \nNotWireScan: scan does not exist or is not a WireScan'
                 __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
+            # scan blankspace
+            print('\n\n\n')
 
         except TimeoutError as e:
             temp.alarm(0)
+            errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
+            exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
+            errorstr += '\n\nException was: \n%s'%exceptstr
+            errorstr += '\nAt a timeout of %i s'%timeout
+            errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(wscan, fe)
             __watchdog_write_to_blacklist(wscan,fe,'WireScan',e,timeout)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
-                errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
-                exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
-                errorstr += '\n\nException was: \n%s'%exceptstr
-                errorstr += '\nAt a timeout of %i s'%timeout
                 __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
+            # scan blankspace
+            print('\n\n\n')
 
         except Exception as e:
             temp.alarm(0)
@@ -891,13 +906,16 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 pass
 
             else:
+                errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
+                exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
+                errorstr += '\n\nException was: \n%s'%exceptstr
+                errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(wscan, fe)
                 __watchdog_write_to_blacklist(wscan,fe,'WireScan',e,0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
-                    exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
-                    errorstr += '\n\nException was: \n%s'%exceptstr
                     __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
+                # scan blankspace
+                print('\n\n\n')
 
         finally:
             temp.alarm(0)
