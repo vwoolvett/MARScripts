@@ -226,17 +226,16 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
                         if errordesc[-1]=="'":
                             errordesc = errordesc[:-1]
             
-            caltype = caltype.ljust(15)
+            caltype2write = caltype.ljust(15)
             timeout = str(int(timeout)).ljust(7)
             errorstr = errorstr.ljust(25)
 
-            print('\n\n')
+            print('')
             print('==========================================')
             print('Writing scan %i (%s %s) to blacklist!'%(scan, fe, caltype))
             print('==========================================')
-            print('\n\n')
 
-            f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype, timeout, errorstr, errordesc))
+            f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype2write, timeout, errorstr, errordesc))
             f.close()
 
 
@@ -715,6 +714,9 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
         finally:
             temp.alarm(0)
 
+        # Separation print
+        print('\n\n\n')
+
     if already_reduced==total:
         info('No new Fsweeps to reduce.')
 
@@ -826,6 +828,9 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
         finally:
             temp.alarm(0)
+
+        # Separation print
+        print('\n\n\n')
 
     if already_reduced==total:
         info('No new WireScans to reduce.')
