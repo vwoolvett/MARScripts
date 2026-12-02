@@ -230,6 +230,12 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
             timeout = str(int(timeout)).ljust(7)
             errorstr = errorstr.ljust(25)
 
+            print('\n\n')
+            print('==========================================')
+            print('Writing scan %i (%s %s) to blacklist!'%(scan, fe, caltype))
+            print('==========================================')
+            print('\n\n')
+
             f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype, timeout, errorstr, errordesc))
             f.close()
 
@@ -862,7 +868,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
     fe = str.upper(fe)
 
     if timeout=='default':
-        lfatimeout = 120
+        lfatimeout = 90
         timeout = lfatimeout if fe=='LFA' else 3*lfatimeout  # 3x KIDs in HFA
     else:
         timeout = int(timeout)
