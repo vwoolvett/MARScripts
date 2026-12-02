@@ -463,10 +463,16 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
         
         except Exception as e:
             temp.alarm(0)
-            __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,0)
-            if doPlot and fig is not None:
-                textstr = 'Reduction of Fsweep %i (%s) failed:\n%s'%(fsweep, fe, type(e).__name__)
-                __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+
+            # if it is a plotting error, just pass
+            if type(e).__name__ == 'TclError':
+                pass
+
+            else:
+                __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,0)
+                if doPlot and fig is not None:
+                    textstr = 'Reduction of Fsweep %i (%s) failed:\n%s'%(fsweep, fe, type(e).__name__)
+                    __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
         
         finally:
             temp.alarm(0)
@@ -552,10 +558,16 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             temp.alarm(0)
             print('\n\nHERE')
             print('%s, %s, %s'%(type(e), type(e).__name__, e.message))
-            __watchdog_write_to_blacklist(wscan,fe,'WireScanner',e,0)
-            if doPlot and fig is not None:
-                textstr = 'Reduction of WireScanner %i (%s) failed:\n%s'%(wscan, fe, type(e).__name__)
-                __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+
+            # if it is a plotting error, just pass
+            if type(e).__name__ == 'TclError':
+                pass
+
+            else:
+                __watchdog_write_to_blacklist(wscan,fe,'WireScanner',e,0)
+                if doPlot and fig is not None:
+                    textstr = 'Reduction of WireScanner %i (%s) failed:\n%s'%(wscan, fe, type(e).__name__)
+                    __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
 
         finally:
             temp.alarm(0)
