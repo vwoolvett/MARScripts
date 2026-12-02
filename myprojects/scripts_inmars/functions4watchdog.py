@@ -708,9 +708,6 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                     __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
 
-                # Separation print
-                print('\n\n\n')
-
             # exists but overwrite
             elif reductionexists==True and overwrite==True:
                 __watchdog_announce(starttext, skip='above')
@@ -726,9 +723,6 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                     resulttext, resultcolor = __watchdog_evaluate_calibration(fsweep, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
-
-                # Separation print
-                print('\n\n\n')
 
             # exists and not overwrite
             else:
@@ -823,9 +817,6 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
 
-                # Separation print
-                print('\n\n\n')
-
             # exists but overwrite
             if reductionexists==True and overwrite==True:
                 __watchdog_announce(starttext, skip='above')
@@ -844,9 +835,6 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
-
-                # Separation print
-                print('\n\n\n')
 
             # exists and not overwrite
             else:
