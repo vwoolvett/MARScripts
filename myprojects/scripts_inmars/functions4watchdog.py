@@ -19,6 +19,30 @@ def __watchdog_printlogo():
 
 
 
+def __watchdog_figure_ensure():
+    """ Ensures watchdog figure is plottable and exists """
+
+    global __watchdog_MPL_figure
+
+    # if unassigned
+    if __watchdog_MPL_figure==None:
+        __watchdog_MPL_figure = plt.figure(figsize=(10,10))
+        __watchdog_MPL_figure.show()
+        plt.pause(0.1)
+    
+    else:
+        # if Window closed, reopen
+        if __watchdog_MPL_figure.canvas.manager.window==None:
+            __watchdog_MPL_figure = None
+            __watchdog_MPL_figure = plt.figure(figsize=(10,10))
+            __watchdog_MPL_figure.show()
+            plt.pause(0.1)
+        else:
+            # keep using same figure with opened window
+            pass
+
+
+
 def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
     """
     Updates global figure for watchdog
@@ -28,6 +52,7 @@ def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
     @param pausetime: time to pause code and allow update to go through (sec)
     @type pausetime: float
     """
+    __watchdog_figure_ensure()
     fig.canvas.draw()
     fig.canvas.flush_events()
     plt.pause(pausetime)
@@ -59,6 +84,8 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
     @type backtoblack: bool
     """
     assert type(textstr)==str
+    __watchdog_figure_ensure()
+
     bbox=dict(
         facecolor='black',
         edgecolor='black',
@@ -100,6 +127,8 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, f
     @type backtoblack: bool
     """    
     assert type(textstr)==str
+    __watchdog_figure_ensure()
+    
     bbox=dict(
         facecolor='black',
         edgecolor='black',
@@ -556,8 +585,6 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
         except Exception as e:
             temp.alarm(0)
-            print('\n\nHERE')
-            print('%s, %s, %s'%(type(e), type(e).__name__, e.message))
 
             # if it is a plotting error, just pass
             if type(e).__name__ == 'TclError':
@@ -619,21 +646,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
 
     # Initialize figure and assign to global variable
     if doPlot:
-        # if unassigned
-        if __watchdog_MPL_figure==None:
-            __watchdog_MPL_figure = plt.figure(figsize=(10,10))
-            __watchdog_MPL_figure.show()
-
-        else:
-            # if Window closed, reopen
-            if __watchdog_MPL_figure.canvas.manager.window==None:
-                __watchdog_MPL_figure = None
-                __watchdog_MPL_figure = plt.figure(figsize=(10,10))
-                __watchdog_MPL_figure.show()
-            else:
-                # keep using same figure with opened window
-                pass
-
+        __watchdog_figure_ensure()
 
     if mode=='single':
         # print logo
