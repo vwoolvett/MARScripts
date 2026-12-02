@@ -644,9 +644,35 @@ def __watchdog_read_scitargets(returnDict=False):
 
 
 def __watchdog_checkflux(source, fe='LFA'):
-    """ TODO Checks if a source has a tabulated flux for the selected frontend """
-    return True
+    """ 
+    Checks if a source has a tabulated flux for the selected frontend, same
+    criteria as redcal. Can be used as a pre-check to use redcal if result
+    is True or redpnt if result is False.
 
+    @param source: source to check
+    @type source: str
+    @param fe: frontend to use
+    @type fe: str
+    @return: bool, True if it has tabulated flux, False otherwise
+    """
+
+    # default does not have flux
+    result = False
+
+    # if planet, has flux
+    if source in ['Uranus','Neptune','Mars','Saturn','Jupiter','Venus']:
+        result = True
+
+    # if in calibrator tables, has flux
+    else:
+        if str.upper(fe) == 'LFA':
+            if calibFluxes.has_key(str.upper(source)):
+                result = True
+        if str.upper(fe) == 'HFA':
+            if calibFluxes350.has_key(str.upper(source)):
+                result = True
+
+    return result
 
 
 def __watchdog_findCalScans(fe='LFA', verbose=False):
