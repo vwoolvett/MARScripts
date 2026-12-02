@@ -126,7 +126,7 @@ def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
 
 
 def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
-                            flashcolor='yellow', offcolor='black', n_flashes=5,
+                            flashcolor='green', offcolor='black', n_flashes=5,
                             flashtime=0.5, backtoblack=True):
     """
     Flashes global figure for watchdog with a text, going from flashcolor to
@@ -498,7 +498,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 
 
 
-def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='orange'):
+def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
     """ Auxiliary function for text generation """
     fD = reduceFsweep(scan, fe=fe, doReturn=True)
     tone_list = fD.keys()
@@ -619,7 +619,7 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='orange'):
 
 
 
-def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='orange'):
+def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
     """ Auxiliary function for text generation """
     wscan_dict = reduceWireScan(scan, fe=fe, doReturn=True)
 
@@ -697,7 +697,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=starttext)
+                    __watchdog_figure_flash(fig=fig, textstr=starttext, flashcolor='cyan')
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe)
@@ -714,7 +714,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 __watchdog_announce(starttext, skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=starttext)
+                    __watchdog_figure_flash(fig=fig, textstr=starttext, flashcolor='cyan')
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe, overwrite=True)
@@ -805,7 +805,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=starttext)
+                    __watchdog_figure_flash(fig=fig, textstr=starttext, flashcolor='cyan')
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, doPlot=False, fig=fig)
@@ -825,7 +825,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=starttext)
+                    __watchdog_figure_flash(fig=fig, textstr=starttext, flashcolor='cyan')
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, overwrite=True, doPlot=False, fig=fig)
