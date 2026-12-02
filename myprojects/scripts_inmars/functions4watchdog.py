@@ -461,6 +461,9 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
     # initiate message
     message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
 
+    # initiate warnings
+    messagewarnings = ''
+
     # next is from ArrayDiag
     febe,av_chains,N_kids = getFebe(fe)
     load=fD[tone_list[0]]['load']
@@ -500,12 +503,12 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
                 noise.append(tone['KID_amp_noise'] - KID_power)
 
         if len(power) ==0:
-            message += "\nWarning: %s-%i has no valid KIDs"%(fe,chain)
+            messagewarnings += "\nWarning: %s-%i has no valid KIDs"%(fe,chain)
             OK=False 
             continue
 
         if len(power)<(N_kids/2):
-            message += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,len(power))
+            messagewarnings += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,len(power))
 
         if np.isnan(noise).all():
             noise_corrupted=True  
@@ -513,7 +516,7 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
         else:  
             Noise = np.nanmedian(noise)
             if Noise>-90:
-                message += "\nWarning: %s-%i has high noise level, %.1f dBc/Hz"%(fe,chain,Noise)
+                messagewarnings += "\nWarning: %s-%i has high noise level, %.1f dBc/Hz"%(fe,chain,Noise)
                 OK=False
 
         # calculate per-chain medians
@@ -523,16 +526,16 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
         Responsivity = np.nanmedian(responsivity)
         message += "\nInfo: %s-%i has an average responsivity of %.1f [rad/MHz]"%(fe,chain,Responsivity)
         if Power<-60:
-            message += "\nWarning: %s-%i has low power signals, %.1f dBm"%(fe,chain,Power)
+            messagewarnings += "\nWarning: %s-%i has low power signals, %.1f dBm"%(fe,chain,Power)
             OK=False 
         elif T_sky<120 and Depth>-2:
-            message += "\nWarning: %s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
+            messagewarnings += "\nWarning: %s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
             OK=False 
         elif T_sky<160 and Depth>-1.5:
-            message += "\nWarning: %s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
+            messagewarnings += "\nWarning: %s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
             OK=False 
         elif np.abs(Placement)>81:
-            message += "\nWarning: %s-%i: tones are not in resonance, Delta frequency is %i KHz"%(fe,chain,Placement)
+            messagewarnings += "\nWarning: %s-%i: tones are not in resonance, Delta frequency is %i KHz"%(fe,chain,Placement)
             OK=False 
         else:
             pass
@@ -543,7 +546,9 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
 
     status = 'successful' if 'operational' in message else 'complete but with warnings'
     myheader  = 'Reduction of Fsweep %s (%s) %s!'%(scan, fe, status)
-    message = myheader + '\n' + message
+    message = myheader + '\n\n' + message
+    if len(messagewarnings)>0:
+        message += '\n\n' + messagewarnings
 
     return message
 
@@ -555,9 +560,9 @@ def __watchdog_generate_statistics_WireScan(scan, fe='LFA'):
 
     message = ''
 
-    status = 'successful' if True else 'complete but with warnings'
+    status = 'successful'# if True else 'complete but with warnings'
     myheader = 'Reduction of WireScan %s (%s) %s!'%(scan, fe, status)
-    message = myheader + '\n' + message
+    message = myheader + '\n\n' + message
 
     return message
 
@@ -721,7 +726,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                     mytext = __watchdog_generate_statistics_text(wscan, fe=fe)
                     successcolor = 'green' if "successful" in mytext else 'red'
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, flashcolor=successcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
@@ -739,7 +744,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                     mytext = __watchdog_generate_statistics_text(wscan, fe=fe)
                     successcolor = 'green' if "successful" in mytext else 'red'
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, flashcolor=successcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
