@@ -7,15 +7,29 @@ __watchdog_MPL_figure = None
 def __watchdog_printlogo():
     watchdog_logo = \
     """
-    ====================================================
-     _       _____  ______________  ______  ____  ______
-    | |     / /   |/_  __/ ____/ / / / __ \/ __ \/ ____/
-    | | /| / / /| | / / / /   / /_/ / / / / / / / / __  
-    | |/ |/ / ___ |/ / / /___/ __  / /_/ / /_/ / /_/ /  
-    |__/|__/_/  |_/_/  \____/_/ /_/_____/\____/\____/  
-    ====================================================                                                    
+====================================================
+ _       _____  ______________  ______  ____  ______
+| |     / /   |/_  __/ ____/ / / / __ \/ __ \/ ____/
+| | /| / / /| | / / / /   / /_/ / / / / / / / / __  
+| |/ |/ / ___ |/ / / /___/ __  / /_/ / /_/ / /_/ /  
+|__/|__/_/  |_/_/  \____/_/ /_/_____/\____/\____/  
+====================================================                                                    
     """
     print(watchdog_logo)
+
+
+
+def __watchdog_announce(str, delimiter='=', skip=None):
+    line = delimiter*78
+    if skip != None:
+        if str.upper(skip) in ['ABOVE', 'BOTH']:
+            print('\n\n\n')
+    print(line)
+    print(str)
+    print(line)
+    if skip != None:
+        if str.upper(skip) in ['BELOW', 'BOTH']:
+            print('\n\n\n')
 
 
 
@@ -230,10 +244,8 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
             timeout = str(int(timeout)).ljust(7)
             errorstr = errorstr.ljust(25)
 
-            print('')
-            print('==========================================')
-            print('Writing scan %i (%s %s) to blacklist!'%(scan, fe, caltype))
-            print('==========================================')
+            myannouncement = 'Writing scan %i (%s %s) to blacklist!'%(scan, fe, caltype)
+            __watchdog_announce(myannouncement)
 
             f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype2write, timeout, errorstr, errordesc))
             f.close()
@@ -631,40 +643,46 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             temp.alarm(timeout)
             # check reduction exists
             reductionexists = os.path.exists('CalFiles/fsweep_%s_%s.csv'%(fsweep, fe))
+            starttext  = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
+            starttext += '\nTimeout in %i seconds, be patient...'%timeout
 
             # does not exist
             if reductionexists==False:
+                __watchdog_announce(starttext, delimiter='-', skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext  = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
-                    mytext += '\n\nTimeout in %i seconds, be patient...'%timeout
-                    __watchdog_figure_flash(fig=fig, textstr=mytext)
+                    __watchdog_figure_flash(fig=fig, textstr=starttext)
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe, doReturn=True)
                 temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=resultcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=resultcolor)
+                    resulttext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
+                    __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
+
+                # Separation print
+                print('\n\n\n')
 
             # exists but overwrite
             elif reductionexists==True and overwrite==True:
+                __watchdog_announce(starttext, delimiter='-', skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext  = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
-                    mytext += '\n\nTimeout in %i seconds, be patient...'%timeout
-                    __watchdog_figure_flash(fig=fig, textstr=mytext)
+                    __watchdog_figure_flash(fig=fig, textstr=starttext)
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe, doReturn=True, overwrite=True)
                 temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext, resultcolor = __watchdog_evaluate_calibration(fsweep, fe=fe)
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=resultcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=resultcolor)
+                    resulttext, resultcolor = __watchdog_evaluate_calibration(fsweep, fe=fe)
+                    __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
+
+                # Separation print
+                print('\n\n\n')
 
             # exists and not overwrite
             else:
@@ -714,8 +732,6 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
         finally:
             temp.alarm(0)
 
-        # Separation print
-        print('\n\n\n')
 
     if already_reduced==total:
         info('No new Fsweeps to reduce.')
@@ -740,46 +756,52 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             temp.alarm(timeout)
             # check reduction exists
             reductionexists = os.path.exists('CalFiles/beam_scanner_%s_%s.csv'%(wscan, fe))
+            starttext  = 'Now processing WireScan %s (%s)!'%(wscan, fe)
+            starttext += '\nTimeout in %i seconds, be patient...'%timeout
 
             # does not exist
             if reductionexists==False:
+                __watchdog_announce(starttext, delimiter='-', skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext  = 'Now processing WireScan %s (%s)!'%(wscan, fe)
-                    mytext += '\n\nTimeout in %i seconds, be patient...'%timeout
-                    __watchdog_figure_flash(fig=fig, textstr=mytext)
+                    __watchdog_figure_flash(fig=fig, textstr=starttext)
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, doPlot=False, fig=fig)
                 temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=resultcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=resultcolor)
+                    resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+                    __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
 
+                # Separation print
+                print('\n\n\n')
+
             # exists but overwrite
             if reductionexists==True and overwrite==True:
+                __watchdog_announce(starttext, delimiter='-', skip='above')
                 if doPlot and fig is not None:
-                    mytext = 'Now processing WireScan %s (%s)!'%(wscan, fe)
-                    mytext += '\n\nTimeout in %i seconds, be patient...'%timeout
-                    __watchdog_figure_flash(fig=fig, textstr=mytext)
+                    __watchdog_figure_ensure()
+                    __watchdog_figure_flash(fig=fig, textstr=starttext)
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, overwrite=True, doPlot=False, fig=fig)
                 temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext = __watchdog_evaluate_calibration(wscan, fe=fe)
-                    successcolor, resultcolor = 'green' if "successful" in mytext else 'red'
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=resultcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=resultcolor)
+                    resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+                    __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
+
+                # Separation print
+                print('\n\n\n')
 
             # exists and not overwrite
             else:
