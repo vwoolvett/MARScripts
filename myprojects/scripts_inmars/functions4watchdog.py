@@ -125,7 +125,7 @@ def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
 
 
 
-def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
+def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
                             flashcolor='green', offcolor='black', n_flashes=5,
                             flashtime=0.5, backtoblack=True):
     """
@@ -134,8 +134,8 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
 
     @param fig: figure to update
     @type fig: matplotlib figure instance
-    @param textstr: Optional text to display centered while flashing
-    @type textstr: str
+    @param text: Optional text to display centered while flashing
+    @type text: str
     @param fontsize: font size for string
     @type fontsize: int
     @param flashcolor: 'on' color to flash accepted by matplotlib
@@ -149,7 +149,9 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
     @param backtoblack: Whether to leave mpl settings in black at end, def True
     @type backtoblack: bool
     """
-    assert type(textstr)==str
+    assert type(text)==str
+    if type(text)!=str:
+        text = ''
     __watchdog_figure_ensure()
 
     bbox=dict(
@@ -166,8 +168,8 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
             color = offcolor
         fig.clf()
         fig.set_facecolor(color)
-        if textstr!='':
-            txt = fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, ha='center', va='center', color='white')
+        if text!='':
+            txt = fig.text(0.5, 0.5, text, bbox=bbox, fontdict={'fontsize':fontsize}, ha='center', va='center', color='white')
             txt.set_multialignment('left')
         __watchdog_figure_update(fig=fig, pausetime=flashtime)
 
@@ -176,14 +178,14 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
 
 
 
-def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, facecolor='green', duration=10, backtoblack=True):
+def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20, facecolor='green', duration=10, backtoblack=True):
     """
     Updates global figure with a text in front of a facecolor face for duration
 
     @param fig: figure to update
     @type fig: matplotlib figure instance
-    @param textstr: optional text to display centered in figure
-    @type textstr: str
+    @param text: optional text to display centered in figure
+    @type text: str
     @param fontsize: font size for string
     @type fontsize: int
     @param facecolor: background color accepted by matplotlib
@@ -193,10 +195,10 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, f
     @param backtoblack: Whether to leave mpl settings in black at end, def True
     @type backtoblack: bool
     """    
-    assert type(textstr)==str
+    assert type(text)==str
     __watchdog_figure_ensure()
 
-    #nlines = textstr.count('\n')
+    #nlines = text.count('\n')
     #if nlines < 2:
     #    ha = 'center'
     #    va = 'center'
@@ -212,8 +214,8 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, f
     )
     fig.clf()
     fig.set_facecolor(facecolor)
-    if textstr!='':
-        txt = fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, ha='center', va='center', color='white')
+    if text!='':
+        txt = fig.text(0.5, 0.5, text, bbox=bbox, fontdict={'fontsize':fontsize}, ha='center', va='center', color='white')
         txt.set_multialignment('left')
     __watchdog_figure_update(fig=fig, pausetime=duration)
     if backtoblack:
@@ -697,7 +699,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe)
@@ -706,8 +708,8 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 __watchdog_announce(resulttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
-                    __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
+                    __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
 
                 # scan blankspace
                 print('\n\n\n')
@@ -717,7 +719,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 __watchdog_announce(starttext, skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe, overwrite=True)
@@ -726,8 +728,8 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 __watchdog_announce(resulttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
-                    __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
+                    __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
 
                 # scan blankspace
                 print('\n\n\n')
@@ -746,20 +748,20 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             __watchdog_write_to_blacklist(fsweep,fe,'Fsweep','NotFsweep',0)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
-                textstr = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
-                textstr += '\n\nException was: \nNotFsweep: scan does not exist or is not an Fsweep'
-                __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+                errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
+                errorstr += '\n\nException was: \nNotFsweep: scan does not exist or is not an Fsweep'
+                __watchdog_figure_flash(fig=fig, text=errorstr , flashcolor='red')
         
         except TimeoutError as e:
             temp.alarm(0)
             __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,timeout)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
-                textstr = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
+                errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
                 exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
-                textstr += '\n\nException was: \n%s'%exceptstr
-                textstr += '\nAt a timeout of %i s'%timeout
-                __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+                errorstr += '\n\nException was: \n%s'%exceptstr
+                errorstr += '\nAt a timeout of %i s'%timeout
+                __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
         
         except Exception as e:
             temp.alarm(0)
@@ -772,10 +774,10 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    textstr = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
+                    errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
                     exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
-                    textstr += '\n\nException was: \n%s'%exceptstr
-                    __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+                    errorstr += '\n\nException was: \n%s'%exceptstr
+                    __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
         
         finally:
             temp.alarm(0)
@@ -811,7 +813,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, doPlot=False, fig=fig)
@@ -820,8 +822,8 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 __watchdog_announce(resulttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
-                    __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
+                    __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
@@ -834,7 +836,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, overwrite=True, doPlot=False, fig=fig)
@@ -843,8 +845,8 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 __watchdog_announce(resulttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
-                    __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
+                    __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
@@ -866,20 +868,20 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             __watchdog_write_to_blacklist(wscan,fe,'WireScan','NotWireScan',0)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
-                textstr = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
-                textstr += '\n\nException was: \nNotWireScan: scan does not exist or is not a WireScan'
-                __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+                errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
+                errorstr += '\n\nException was: \nNotWireScan: scan does not exist or is not a WireScan'
+                __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
 
         except TimeoutError as e:
             temp.alarm(0)
             __watchdog_write_to_blacklist(wscan,fe,'WireScan',e,timeout)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
-                textstr = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
+                errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
                 exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
-                textstr += '\n\nException was: \n%s'%exceptstr
-                textstr += '\nAt a timeout of %i s'%timeout
-                __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+                errorstr += '\n\nException was: \n%s'%exceptstr
+                errorstr += '\nAt a timeout of %i s'%timeout
+                __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
 
         except Exception as e:
             temp.alarm(0)
@@ -892,10 +894,10 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 __watchdog_write_to_blacklist(wscan,fe,'WireScan',e,0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    textstr = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
+                    errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
                     exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
-                    textstr += '\n\nException was: \n%s'%exceptstr
-                    __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+                    errorstr += '\n\nException was: \n%s'%exceptstr
+                    __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
 
         finally:
             temp.alarm(0)
