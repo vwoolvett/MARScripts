@@ -35,8 +35,9 @@ def __watchdog_figure_ensure():
     else:
         # if Window closed, reopen
         if __watchdog_MPL_figure.canvas.manager.window==None:
-            # Close preexisting figures, each watchdog function call has its own
+            # Close preexisting figures
             plt.close()
+            plt.pause(0.1)
             __watchdog_MPL_figure = None
             __watchdog_MPL_figure = plt.figure(figsize=(10,10))
             __watchdog_MPL_figure.canvas.set_window_title(figtitle)
