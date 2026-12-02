@@ -42,7 +42,6 @@ def __watchdog_figure_ensure():
             plt.pause(0.1)
         else:
             # keep using same figure with opened window
-            __watchdog_MPL_figure.clf()
             pass
 
 
