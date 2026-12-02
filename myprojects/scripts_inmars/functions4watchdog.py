@@ -457,7 +457,7 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
     nrinvalid = len(kids_nocal.keys())
 
     # initiate message
-    message = 'Dictionary contains %i KIDs of which %i are missing phi2dF cal'%(nrkids, nrinvalid)
+    message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
 
     # next is from ArrayDiag
     febe,av_chains,N_kids = getFebe(fe)
@@ -609,8 +609,9 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                     __watchdog_figure_ensure()
                     mytext  = 'Reduction of Fsweep %s (%s) successful!\n'%(fsweep, fe)
                     mytext += '\n' + __watchdog_generate_statistics_text(fsweep, fe=fe)
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor='green')
+                    successcolor = 'green' if "operational" in mytext else 'red'
+                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
 
             # exists but overwrite
             elif reductionexists==True and overwrite==True:
@@ -625,8 +626,9 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                     __watchdog_figure_ensure()
                     mytext  = 'Reduction of Fsweep %s (%s) successful!\n'%(fsweep, fe)
                     mytext += '\n' + __watchdog_generate_statistics_text(fsweep, fe=fe)
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor='green')
+                    successcolor = 'green' if "operational" in mytext else 'red'
+                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
 
             # exists and not overwrite
             else:
