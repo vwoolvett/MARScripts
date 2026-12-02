@@ -268,7 +268,7 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
             errorstr = errorstr.ljust(25)
 
             myannouncement = 'Writing scan %i (%s %s) to blacklist!'%(scan, fe, caltype)
-            __watchdog_announce(myannouncement, delimiter='*')
+            __watchdog_announce(myannouncement)
 
             f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype2write, timeout, errorstr, errordesc))
             f.close()
