@@ -4,6 +4,116 @@
 # Initialize watchdog variables
 __watchdog_MPL_figure = None
 
+def __watchdog_printlogo():
+    watchdog_logo = \
+    """
+    ====================================================
+     _       _____  ______________  ______  ____  ______
+    | |     / /   |/_  __/ ____/ / / / __ \/ __ \/ ____/
+    | | /| / / /| | / / / /   / /_/ / / / / / / / / __  
+    | |/ |/ / ___ |/ / / /___/ __  / /_/ / /_/ / /_/ /  
+    |__/|__/_/  |_/_/  \____/_/ /_/_____/\____/\____/  
+    ====================================================                                                    
+    """
+    print(watchdog_logo)
+
+
+
+def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
+    """
+    Updates global figure for watchdog
+
+    @param fig: figure to update
+    @type fig: matplotlib figure instance
+    @param pausetime: time to pause code and allow update to go through (sec)
+    @type pausetime: float
+    """
+    fig.canvas.draw()
+    fig.canvas.flush_events()
+    plt.pause(pausetime)
+
+
+
+def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
+                            flashcolor='yellow', offcolor='black', n_flashes=5,
+                            flashtime=0.5, backtoblack=True):
+    """
+    Flashes global figure for watchdog with a text, going from flashcolor to
+    offcolor n_flashes times, each of which lasts 2*flashtime.
+
+    @param fig: figure to update
+    @type fig: matplotlib figure instance
+    @param textstr: Optional text to display centered while flashing
+    @type textstr: str
+    @param fontsize: font size for string
+    @type fontsize: int
+    @param flashcolor: 'on' color to flash accepted by matplotlib
+    @type flashcolor: str
+    @param offcolor: 'off' color when flash if off, accepted by matplotlib
+    @type offcolor: str
+    @param n_flashes: number of flashes to execute (1 flash = on+off)
+    @type n_flashes: int
+    @param flashtime: how long each color lasts (seconds, on or off!)
+    @type flashtime: float
+    @param backtoblack: Whether to leave mpl settings in black at end, def True
+    @type backtoblack: bool
+    """
+    assert type(textstr)==str
+    bbox=dict(
+        facecolor='black',
+        edgecolor='black',
+        linewidth=1,
+        boxstyle='square,pad=0.3'
+    )
+    frames = np.arange(n_flashes)
+    for frame in frames:
+        if frame % 2 == 0:
+            color = flashcolor
+        else:
+            color = offcolor
+        fig.clf()
+        fig.set_facecolor(color)
+        if textstr!='':
+            fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, horizontalalignment='center', color='white')
+        __watchdog_figure_update(fig=fig, pausetime=flashtime)
+
+    if backtoblack:
+        fig.set_facecolor('black')
+
+
+
+def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, facecolor='green', duration=10, backtoblack=True):
+    """
+    Updates global figure with a text in front of a facecolor face for duration
+
+    @param fig: figure to update
+    @type fig: matplotlib figure instance
+    @param textstr: optional text to display centered in figure
+    @type textstr: str
+    @param fontsize: font size for string
+    @type fontsize: int
+    @param facecolor: background color accepted by matplotlib
+    @type facecolor: str
+    @param duration: duration of text on figure (seconds)
+    @type duration: int/float
+    @param backtoblack: Whether to leave mpl settings in black at end, def True
+    @type backtoblack: bool
+    """    
+    assert type(textstr)==str
+    bbox=dict(
+        facecolor='black',
+        edgecolor='black',
+        linewidth=1,
+        boxstyle='square,pad=0.3'
+    )
+    fig.clf()
+    fig.set_facecolor(facecolor)
+    if textstr!='':
+        fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, horizontalalignment='center', color='white')
+    __watchdog_figure_update(fig=fig, pausetime=duration)
+    if backtoblack:
+        fig.set_facecolor('black')
+
 
 
 def __watchdog_timeout_handler(signum, frame):
@@ -124,103 +234,6 @@ def __watchdog_readblacklist(fe='LFA', returnDict=False):
             blacklist = [blacklisted for blacklisted in blacklistdict.keys()]
             blacklist.sort()
             return blacklist
-
-
-
-def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
-    """
-    Updates global figure for watchdog
-
-    @param fig: figure to update
-    @type fig: matplotlib figure instance
-    @param pausetime: time to pause code and allow update to go through
-    @type pausetime: float
-    """
-    fig.canvas.draw()
-    fig.canvas.flush_events()
-    plt.pause(pausetime)
-
-
-
-def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
-                            flashcolor='yellow', offcolor='black', n_flashes=5,
-                            flashtime=0.5, backtoblack=True):
-    """
-    Flashes global figure for watchdog with a text, going from flashcolor to
-    offcolor n_flashes times, each of which lasts 2*flashtime.
-
-    @param fig: figure to update
-    @type fig: matplotlib figure instance
-    @param textstr: Optional text to display centered while flashing
-    @type textstr: str
-    @param fontsize: font size for string
-    @type fontsize: int
-    @param flashcolor: 'on' color to flash accepted by matplotlib
-    @type flashcolor: str
-    @param offcolor: 'off' color when flash if off, accepted by matplotlib
-    @type offcolor: str
-    @param n_flashes: number of flashes to execute (1 flash = on+off)
-    @type n_flashes: int
-    @param flashtime: how long each color lasts (on or off!)
-    @type flashtime: float
-    @param backtoblack: Whether to leave mpl settings in black at end, def True
-    @type backtoblack: bool
-    """
-    assert type(textstr)==str
-    bbox=dict(
-        facecolor='black',
-        edgecolor='black',
-        linewidth=1,
-        boxstyle='square,pad=0.3'
-    )
-    frames = np.arange(n_flashes)
-    for frame in frames:
-        if frame % 2 == 0:
-            color = flashcolor
-        else:
-            color = offcolor
-        fig.clf()
-        fig.set_facecolor(color)
-        if textstr!='':
-            fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, horizontalalignment='center', color='white')
-        __watchdog_figure_update(fig=fig, pausetime=flashtime)
-
-    if backtoblack:
-        fig.set_facecolor('black')
-
-
-
-def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, facecolor='green', duration=10, backtoblack=True):
-    """
-    Updates global figure with a text in front of a facecolor face for duration
-
-    @param fig: figure to update
-    @type fig: matplotlib figure instance
-    @param textstr: optional text to display centered in figure
-    @type textstr: str
-    @param fontsize: font size for string
-    @type fontsize: int
-    @param facecolor: background color accepted by matplotlib
-    @type facecolor: str
-    @param duration: duration of text on figure
-    @type duration: int/float
-    @param backtoblack: Whether to leave mpl settings in black at end, def True
-    @type backtoblack: bool
-    """    
-    assert type(textstr)==str
-    bbox=dict(
-        facecolor='black',
-        edgecolor='black',
-        linewidth=1,
-        boxstyle='square,pad=0.3'
-    )
-    fig.clf()
-    fig.set_facecolor(facecolor)
-    if textstr!='':
-        fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, horizontalalignment='center', color='white')
-    __watchdog_figure_update(fig=fig, pausetime=duration)
-    if backtoblack:
-        fig.set_facecolor('black')
 
 
 
@@ -392,10 +405,10 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
         temp.signal(temp.SIGALRM, __watchdog_timeout_handler)
         try:
             temp.alarm(timeout)
-            # check if there is a reduction
-            #globlist = glob('CalFiles/fsweep_%s_%s.csv'%(fsweep, fe))
-            #if len(globlist)==0:
+            # check reduction exists
             reductionexists = os.path.exists('CalFiles/fsweep_%s_%s.csv'%(fsweep, fe))
+
+            # does not exist
             if reductionexists==False:
                 if doPlot and fig is not None:
                     mytext = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
@@ -409,7 +422,8 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                     mytext += 'Statistics (to be implemented):'
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
                     __watchdog_figure_text(fig=fig, textstr=mytext, facecolor='green')
-            #if len(globlist)==1 and overwrite==True:
+
+            # exists but overwrite
             elif reductionexists==True and overwrite==True:
                 if doPlot and fig is not None:
                     mytext = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
@@ -424,9 +438,14 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
                     __watchdog_figure_text(fig=fig, textstr=mytext, facecolor='green')
 
-
+            # exists and not overwrite
             else:
                 already_reduced += 1
+
+        # if failed, write to blacklist unless CTRL+C
+        except KeyboardInterrupt:
+            temp.alarm(0)
+            pass
 
         except AssertionError:
             temp.alarm(0)
@@ -434,18 +453,21 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             if doPlot and fig is not None:
                 textstr = 'Reduction of Fsweep %i (%s) failed:\nNotFsweep'%(fsweep, fe)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+        
         except TimeoutError as e:
             temp.alarm(0)
             __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,timeout)
             if doPlot and fig is not None:
                 textstr = 'Reduction of Fsweep %i (%s) failed:\n%s'%(fsweep, fe, type(e).__name__)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+        
         except Exception as e:
             temp.alarm(0)
             __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,0)
             if doPlot and fig is not None:
                 textstr = 'Reduction of Fsweep %i (%s) failed:\n%s'%(fsweep, fe, type(e).__name__)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+        
         finally:
             temp.alarm(0)
 
@@ -470,10 +492,10 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
         temp.signal(temp.SIGALRM, __watchdog_timeout_handler)
         try:
             temp.alarm(timeout)
-            # check if there is a reduction
-            #globlist = glob('CalFiles/beam_scanner_%s_%s.csv'%(wscan, fe))
-            #if len(globlist)==0:
+            # check reduction exists
             reductionexists = os.path.exists('CalFiles/beam_scanner_%s_%s.csv'%(wscan, fe))
+
+            # does not exist
             if reductionexists==False:
                 if doPlot and fig is not None:
                     mytext = 'Now processing WireScan %s (%s)!'%(wscan, fe)
@@ -484,11 +506,11 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 if doPlot and fig is not None:
                     mytext = 'Reduction of WireScan %s (%s) successful!'%(wscan, fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
-                fig.set_facecolor('black')
                 reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                 if doPlot and fig is not None:
-                    __watchdog_figure_update(fig=fig)
-            #if len(globlist)==1 and overwrite==True:
+                    __watchdog_figure_update(fig=fig, pausetime=10)
+
+            # exists but overwrite
             if reductionexists==True and overwrite==True:
                 if doPlot and fig is not None:
                     mytext = 'Now processing WireScan %s (%s)!'%(wscan, fe)
@@ -499,52 +521,45 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 if doPlot and fig is not None:
                     mytext = 'Reduction of WireScan %s (%s) successful!'%(wscan, fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
-                fig.set_facecolor('black')
                 reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                 if doPlot and fig is not None:
-                    __watchdog_figure_update(fig=fig)
-                
+                    __watchdog_figure_update(fig=fig, pausetime=10)
+
+            # exists and not overwrite
             else:
                 already_reduced += 1
-            
+
+        # if failed, write to blacklist unless CTRL+C
+        except KeyboardInterrupt:
+            temp.alarm(0)
+            pass
+
         except AssertionError:
             temp.alarm(0)
             __watchdog_write_to_blacklist(wscan,fe,'WireScanner','NotWireScan',0)
             if doPlot and fig is not None:
                 textstr = 'Reduction of WireScanner %i (%s) failed:\nNotWireScan'%(wscan, fe)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+
         except TimeoutError as e:
             temp.alarm(0)
             __watchdog_write_to_blacklist(wscan,fe,'WireScanner',e,timeout)
             if doPlot and fig is not None:
                 textstr = 'Reduction of WireScanner %i (%s) failed:\n%s'%(wscan, fe, type(e).__name__)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+
         except Exception as e:
             temp.alarm(0)
             __watchdog_write_to_blacklist(wscan,fe,'WireScanner',e,0)
             if doPlot and fig is not None:
                 textstr = 'Reduction of WireScanner %i (%s) failed:\n%s'%(wscan, fe, type(e).__name__)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
+
         finally:
             temp.alarm(0)
 
     if already_reduced==total:
         info('No new WireScans to reduce.')
-
-
-
-def __watchdog_printlogo():
-    watchdog_logo = \
-    """
-    ====================================================
-     _       _____  ______________  ______  ____  ______
-    | |     / /   |/_  __/ ____/ / / / __ \/ __ \/ ____/
-    | | /| / / /| | / / / /   / /_/ / / / / / / / / __  
-    | |/ |/ / ___ |/ / / /___/ __  / /_/ / /_/ / /_/ /  
-    |__/|__/_/  |_/_/  \____/_/ /_/_____/\____/\____/  
-    ====================================================                                                    
-    """
-    print(watchdog_logo)
 
 
 
