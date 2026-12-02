@@ -20,7 +20,7 @@ def __watchdog_printlogo():
 
 
 def __watchdog_figure_ensure():
-    """ Ensures watchdog figure is plottable and exists """
+    """ Ensures watchdog figure exists, is plottable, and is blank """
 
     global __watchdog_MPL_figure
     figtitle = "Global Watchdog MPL Figure"
@@ -42,6 +42,7 @@ def __watchdog_figure_ensure():
             plt.pause(0.1)
         else:
             # keep using same figure with opened window
+            __watchdog_MPL_figure.clf()
             pass
 
 
