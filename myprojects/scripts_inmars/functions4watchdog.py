@@ -357,13 +357,13 @@ def __watchdog_readblacklist(fe='LFA', returnDict=False):
                                           'errordescription':errordesc
                                           }
 
-        if returnDict:
-            return blacklistdict
+    if returnDict:
+        return blacklistdict
 
-        else:
-            blacklist = [blacklisted for blacklisted in blacklistdict.keys()]
-            blacklist.sort()
-            return blacklist
+    else:
+        blacklist = [blacklisted for blacklisted in blacklistdict.keys()]
+        blacklist.sort()
+        return blacklist
 
 
 
@@ -688,6 +688,53 @@ def __watchdog_findCalScans_old(fe='LFA', verbose=False):
     fsweep_list.sort()
     wscan_list.sort()
     return calscanlist, fsweep_list, wscan_list
+
+
+
+def __watchdog_readSciTargets(returnDict=False):
+    """ Retrieves science targets from project catalog """
+
+    # Check observation path exists
+    assert os.path.exists('../Observation')==True, "Directory '../Observation' does not exist!"
+        
+    # get catalog file
+    obsdirfiles = os.listdir('../Observation')
+    catfile = ''
+    for file in obsdirfiles:
+        if file[-4:]=='.cat':
+            catfile = file
+
+    # Check cat file exists
+    assert catfile!='', 'Project catalog file not found!'
+
+    # Read catalog
+    with open('../Observation/'+catfile, 'r') as f:
+        targetdict = {}
+        lines = f.readlines()
+        for line in lines:
+            splitted = line.split(' ')
+            target = splitted[0]
+            system = splitted[1]
+            epoch = splitted[2]
+            ra = splitted[3]
+            dec = splitted[4]
+            velosys = splitted[5]
+            velo = splitted[6]
+
+            targetdict[target] = {'system':system,
+                                   'epoch':epoch,
+                                   'ra':ra,
+                                   'dec':dec,
+                                   'velosys':velosys,
+                                   'velo':velo}
+
+    if returnDict:
+        return targetdict
+
+    else:
+        targetlist = [target for target in targetdict.keys()]
+        targetlist.sort()
+        return targetlist
 
 
 
