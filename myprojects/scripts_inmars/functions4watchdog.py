@@ -213,7 +213,8 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
         with open('./.watchdog/watchdog_blacklist.csv', 'a') as f:
             if type(error)==str:
                 errorstr = error
-                errordesc = 'No description, Exception is not raised but was catched'
+                aux = 'an Fsweep' if 'Fsweep' in errorstr else 'a WireScan'
+                errordesc = 'scan does not exist or is not %s'%aux
             else:
                 errorstr = type(error).__name__
                 errordesc = error.message
@@ -434,7 +435,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 
 
 
-def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
+def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='orange'):
     """ Auxiliary function for text generation """
     fD = reduceFsweep(scan, fe=fe, doReturn=True)
     tone_list = fD.keys()
@@ -544,32 +545,44 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
     if OK:
         message += "\n\nInfo: Array is 100% operational!"
 
-    status = 'successful' if 'operational' in message else 'complete but with warnings'
+    status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
+    resultcolor = 'green' if status=='successful' else warningcolor
     myheader  = 'Reduction of Fsweep %s (%s) %s!'%(scan, fe, status)
     message = myheader + '\n\n' + message
     if len(messagewarnings)>0:
         message += '\n' + messagewarnings
 
-    return message
+    return message, resultcolor
 
 
 
-def __watchdog_generate_statistics_WireScan(scan, fe='LFA'):
+def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='orange'):
     """ Auxiliary function for text generation """
     wscan_dict = reduceWireScan(scan, fe=fe, doReturn=True)
 
+    # initiate message
+    #message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
     message = 'Placeholder text'
+    
+    # initiate warnings
+    messagewarnings = ''
 
-    status = 'successful'# if True else 'complete but with warnings'
+    # CALCULATIONS HERE
+
+    status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
+    resultcolor = 'green' if status=='successful' else warningcolor
     myheader = 'Reduction of WireScan %s (%s) %s!'%(scan, fe, status)
     message = myheader + '\n\n' + message
 
-    return message
+    if len(messagewarnings)>0:
+            message += '\n' + messagewarnings
+    
+    return message, resultcolor
 
 
 
 
-def __watchdog_generate_statistics_text(scan, fe='LFA'):
+def __watchdog_evaluate_calibration(scan, fe='LFA'):
     """ Generates text for figure update """
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
@@ -582,16 +595,16 @@ def __watchdog_generate_statistics_text(scan, fe='LFA'):
     iskidcal = True if (Fsweep_exists or Wscan_exists) else False
 
     if iskidcal and Fsweep_exists:
-        text = __watchdog_generate_statistics_Fsweep(scan, fe=fe)
-        return text
+        text, color = __watchdog_evaluate_Fsweep(scan, fe=fe)
+        return text, color
     
     if iskidcal and Wscan_exists:
-        text = __watchdog_generate_statistics_WireScan(scan, fe=fe)
-        return text
+        text, color = __watchdog_evaluate_WireScan(scan, fe=fe)
+        return text, color
     
     if iskidcal==False:
         print('REDUCTION OUTPUT ONLY AVAILABLE FOR FSWEEPS AND WIRESCANS')
-        return ''
+        return '', 'black'
     
 
 
@@ -626,10 +639,9 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext  = __watchdog_generate_statistics_text(fsweep, fe=fe)
-                    successcolor = 'green' if "successful" in mytext else 'red'
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
+                    mytext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
+                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=resultcolor)
 
             # exists but overwrite
             elif reductionexists==True and overwrite==True:
@@ -643,10 +655,9 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext  = __watchdog_generate_statistics_text(fsweep, fe=fe)
-                    successcolor = 'green' if "successful" in mytext else 'red'
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
+                    mytext, resultcolor = __watchdog_evaluate_calibration(fsweep, fe=fe)
+                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=resultcolor)
 
             # exists and not overwrite
             else:
@@ -663,7 +674,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
                 textstr = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
-                textstr += '\n\nException was: \nNotFsweep'
+                textstr += '\n\nException was: \nNotFsweep: scan does not exist or is not an Fsweep'
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
         
         except TimeoutError as e:
@@ -732,10 +743,9 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext = __watchdog_generate_statistics_text(wscan, fe=fe)
-                    successcolor = 'green' if "successful" in mytext else 'red'
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
+                    mytext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=resultcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
@@ -751,10 +761,10 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext = __watchdog_generate_statistics_text(wscan, fe=fe)
-                    successcolor = 'green' if "successful" in mytext else 'red'
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
-                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
+                    mytext = __watchdog_evaluate_calibration(wscan, fe=fe)
+                    successcolor, resultcolor = 'green' if "successful" in mytext else 'red'
+                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=resultcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
@@ -774,7 +784,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
                 textstr = 'Reduction of WireScanner %i (%s) failed!'%(wscan, fe)
-                textstr += '\n\nException was: \nNotWireScan'
+                textstr += '\n\nException was: \nNotWireScan: scan does not exist or is not a WireScan'
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
 
         except TimeoutError as e:
