@@ -539,6 +539,53 @@ def __watchdog_evaluate_calibration(scan, fe='LFA'):
 
 
 
+def __watchdog_readSciTargets(returnDict=False):
+    """ Retrieves science targets from project catalog """
+
+    # Check observation path exists
+    assert os.path.exists('../Observation')==True, "Directory '../Observation' does not exist!"
+        
+    # get catalog file
+    obsdirfiles = os.listdir('../Observation')
+    catfile = ''
+    for file in obsdirfiles:
+        if file[-4:]=='.cat':
+            catfile = file
+
+    # Check cat file exists
+    assert catfile!='', 'Project catalog file not found!'
+
+    # Read catalog
+    with open('../Observation/'+catfile, 'r') as f:
+        targetdict = {}
+        lines = f.readlines()
+        for line in lines:
+            splitted = line.split(' ')
+            target = splitted[0]
+            system = splitted[1]
+            epoch = splitted[2]
+            ra = splitted[3]
+            dec = splitted[4]
+            velosys = splitted[5]
+            velo = splitted[6]
+
+            targetdict[target] = {'system':system,
+                                   'epoch':epoch,
+                                   'ra':ra,
+                                   'dec':dec,
+                                   'velosys':velosys,
+                                   'velo':velo}
+
+    if returnDict:
+        return targetdict
+
+    else:
+        targetlist = [target for target in targetdict.keys()]
+        targetlist.sort()
+        return targetlist
+
+
+
 def __watchdog_findCalScans_old(fe='LFA', verbose=False):
     """ 
     Reads Obslogs and finds all calibration scans for chosen frontend
@@ -547,7 +594,7 @@ def __watchdog_findCalScans_old(fe='LFA', verbose=False):
     @type fe: str
     @param verbose: print scan selection list or not (default False)
     @type verbose: bool
-    @return: 3-tuple: list of calibration scans, Fsweeps, and WireScans
+    @return: 2-tuple: list of Fsweeps and WireScans
     """
     fe = str.upper(fe)
     assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
@@ -684,57 +731,9 @@ def __watchdog_findCalScans_old(fe='LFA', verbose=False):
         print('============')
         print(keys_toshow)
 
-    calscanlist.sort()
     fsweep_list.sort()
     wscan_list.sort()
-    return calscanlist, fsweep_list, wscan_list
-
-
-
-def __watchdog_readSciTargets(returnDict=False):
-    """ Retrieves science targets from project catalog """
-
-    # Check observation path exists
-    assert os.path.exists('../Observation')==True, "Directory '../Observation' does not exist!"
-        
-    # get catalog file
-    obsdirfiles = os.listdir('../Observation')
-    catfile = ''
-    for file in obsdirfiles:
-        if file[-4:]=='.cat':
-            catfile = file
-
-    # Check cat file exists
-    assert catfile!='', 'Project catalog file not found!'
-
-    # Read catalog
-    with open('../Observation/'+catfile, 'r') as f:
-        targetdict = {}
-        lines = f.readlines()
-        for line in lines:
-            splitted = line.split(' ')
-            target = splitted[0]
-            system = splitted[1]
-            epoch = splitted[2]
-            ra = splitted[3]
-            dec = splitted[4]
-            velosys = splitted[5]
-            velo = splitted[6]
-
-            targetdict[target] = {'system':system,
-                                   'epoch':epoch,
-                                   'ra':ra,
-                                   'dec':dec,
-                                   'velosys':velosys,
-                                   'velo':velo}
-
-    if returnDict:
-        return targetdict
-
-    else:
-        targetlist = [target for target in targetdict.keys()]
-        targetlist.sort()
-        return targetlist
+    return fsweep_list, wscan_list
 
 
 
@@ -746,7 +745,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
     @type fe: str
     @param verbose: print scan selection list or not (default False)
     @type verbose: bool
-    @return: 6-tuple: list of calibration scans, Fsweeps, WireScans, Pointings, Focus, and Calibrators
+    @return: 4-tuple: list of Fsweeps, WireScans, Pointings, Focus
     """
     fe = str.upper(fe)
     assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
@@ -760,6 +759,9 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
     # Read blacklist
     blacklist = __watchdog_readblacklist(fe=fe)
 
+    # Read already done list
+    alreadydone = []  # placeholder, fe specific
+
     # no HFA-only mode, so:
     FeBedict = {'LFA': 'AMKID870-AMKID870BE', 'HFA':'AMKID350-AMKID350BE'}
     febe = FeBedict[fe]
@@ -770,7 +772,6 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
     wscan_list = []
     pointing_list = []
     focus_list = []
-    calibrator_list = []
 
     messages = []
     files = os.listdir('../obslogs')
@@ -805,7 +806,8 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                         scan = (line[4:-6].ljust(6) + ' | ')
 
                     if key == 'Source':                             # 1 
-                        src = (line[4:-6].ljust(20) + ' | ') 
+                        src = (line[4:-6].ljust(20) + ' | ')
+                        source = line[4:-6]
 
                     if key == 'Scan type':                          # 2
                         scantype = (line[4:-6].ljust(12) + ' | ')
@@ -869,25 +871,32 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 
                 # If it is a TELESCOPE/FLUX calibration done in a non-science target
                 elif (('point(' in command) or ('focus(' in command))\
+                    and source not in scitargets\
                     and 'go(' not in command\
                     and 'load(' not in command\
                     and fe in thisfe\
-                    and 'OK' in status\
-                    and False:  # Placeholder
+                    and 'OK' in status:
 
-                    # and is finished and not in blacklist, consider it
-                    if '-999' not in duration and scan_int not in blacklist:
+                    # and is finished and not in blacklist and not already reduced,
+                    # thenconsider it
+                    if '-999' not in duration and scan_int not in blacklist\
+                        and scan_int not in alreadydone:
                         message += 'SCAN CONSIDERED'.ljust(15) + ' | '
                         message += comment
                         calscanlist.append(scan_int)
-                        if 'calibrate(' in command:
-                            fsweep_list.append(scan_int)
-                        if 'beamscan(' in command:
-                            wscan_list.append(scan_int)
+                        if 'point(' in command:
+                            pointing_list.append(scan_int)
+                        if 'focus(' in command:
+                            focus_list.append(scan_int)
 
                     # if is finished but blacklisted, mention
                     elif '-999' not in duration and scan_int in blacklist:
                         message += 'REDUCTION ERROR'.ljust(15) + ' | '
+                        message += comment
+
+                    # if is finished and already done, mention
+                    elif '-999' not in duration and scan_int in alreadydone:
+                        message += 'ALREADY DONE'.ljust(15) + ' | '
                         message += comment
 
                     # if ongoing, don't add
@@ -922,8 +931,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
     wscan_list.sort()
     pointing_list.sort()
     focus_list.sort()
-    calibrator_list.sort()
-    return calscanlist, fsweep_list, wscan_list, pointing_list, focus_list, calibrator_list
+    return fsweep_list, wscan_list, pointing_list, focus_list
     
 
 
