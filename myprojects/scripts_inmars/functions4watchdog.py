@@ -457,10 +457,10 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='orange'):
 
     kid_list = kids_indict.keys()
     nrkids = len(kids_indict.keys())
-    nrinvalid = len(kids_nocal.keys())
+    nrvalid = len(kids_withcal.keys())
 
     # initiate message
-    message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
+    message = 'Dictionary contains %i KIDs (%i with phi2dF cal)'%(nrkids, nrvalid)
 
     # initiate warnings
     messagewarnings = ''
