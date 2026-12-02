@@ -1239,7 +1239,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
         # print logo
         __watchdog_printlogo()
         info('Watchdog in single-run mode for %s.'%fe)
-        calscan_list, fsweep_list, wscan_list, pointing_list, focus_list, calibrator_list = __watchdog_findCalScans(fe=fe)
+        fsweep_list, wscan_list, pointing_list, focus_list = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
 
@@ -1247,7 +1247,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
         # print logo
         __watchdog_printlogo()
         info('Watchdog in loop mode for %s, CTRL+C to exit!'%fe)
-        calscan_list, fsweep_list, wscan_list, pointing_list, focus_list, calibrator_list = __watchdog_findCalScans(fe=fe)
+        fsweep_list, wscan_list, pointing_list, focus_list = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         info('Checking back in 5 seconds...')
