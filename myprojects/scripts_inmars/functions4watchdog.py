@@ -526,13 +526,13 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
             message += "\nWarning: %s-%i has low power signals, %.1f dBm"%(fe,chain,Power)
             OK=False 
         elif T_sky<120 and Depth>-2:
-            message += "\nWarning:%s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
+            message += "\nWarning: %s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
             OK=False 
         elif T_sky<160 and Depth>-1.5:
-            message += "\nWarning:%s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
+            message += "\nWarning: %s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
             OK=False 
         elif np.abs(Placement)>81:
-            message += "\nWarning:%s-%i: tones are not in resonance, Delta frequency is %i KHz"%(fe,chain,Placement)
+            message += "\nWarning: %s-%i: tones are not in resonance, Delta frequency is %i KHz"%(fe,chain,Placement)
             OK=False 
         else:
             pass
@@ -541,6 +541,10 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
     if OK:
         message += "\n\nInfo: Array is 100% operational!"
 
+    status = 'successful' if 'operational' in message else 'complete but with warnings'
+    myheader  = 'Reduction of Fsweep %s (%s) %s!'%(scan, fe, status)
+    message = myheader + '\n' + message
+
     return message
 
 
@@ -548,7 +552,14 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
 def __watchdog_generate_statistics_WireScan(scan, fe='LFA'):
     """ Auxiliary function for text generation """
     wscan_dict = reduceWireScan(scan, fe=fe, doReturn=True)
-    return 'Placeholder text'
+
+    message = ''
+
+    status = 'successful' if True else 'complete but with warnings'
+    myheader = 'Reduction of WireScan %s (%s) %s!'%(scan, fe, status)
+    message = myheader + '\n' + message
+
+    return message
 
 
 
@@ -609,9 +620,8 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 reduceFsweep(fsweep, fe=fe, doReturn=True)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext  = 'Reduction of Fsweep %s (%s) successful!\n'%(fsweep, fe)
-                    mytext += '\n' + __watchdog_generate_statistics_text(fsweep, fe=fe)
-                    successcolor = 'green' if "operational" in mytext else 'red'
+                    mytext  = __watchdog_generate_statistics_text(fsweep, fe=fe)
+                    successcolor = 'green' if "successful" in mytext else 'red'
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
                     __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
 
@@ -626,9 +636,8 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 reduceFsweep(fsweep, fe=fe, doReturn=True, overwrite=True)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext  = 'Reduction of Fsweep %s (%s) successful!\n'%(fsweep, fe)
-                    mytext += '\n' + __watchdog_generate_statistics_text(fsweep, fe=fe)
-                    successcolor = 'green' if "operational" in mytext else 'red'
+                    mytext  = __watchdog_generate_statistics_text(fsweep, fe=fe)
+                    successcolor = 'green' if "successful" in mytext else 'red'
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
                     __watchdog_figure_text(fig=fig, textstr=mytext, facecolor=successcolor)
 
@@ -709,10 +718,10 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 reduceWireScan(wscan, fe=fe, doPlot=False, fig=fig)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext = 'Reduction of WireScan %s (%s) successful!'%(wscan, fe)
-                    mytext += '\n' + __watchdog_generate_statistics_text(wscan, fe=fe)
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
-                    __watchdog_figure_text(fig=fig, textstr=mytext, flashcolor='green')
+                    mytext = __watchdog_generate_statistics_text(wscan, fe=fe)
+                    successcolor = 'green' if "successful" in mytext else 'red'
+                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, flashcolor=successcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
@@ -727,10 +736,10 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 reduceWireScan(wscan, fe=fe, overwrite=True, doPlot=False, fig=fig)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext = 'Reduction of WireScan %s (%s) successful!'%(wscan, fe)
-                    mytext += '\n' + __watchdog_generate_statistics_text(wscan, fe=fe)
-                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
-                    __watchdog_figure_text(fig=fig, textstr=mytext, flashcolor='green')
+                    mytext = __watchdog_generate_statistics_text(wscan, fe=fe)
+                    successcolor = 'green' if "successful" in mytext else 'red'
+                    __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor=successcolor)
+                    __watchdog_figure_text(fig=fig, textstr=mytext, flashcolor=successcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
