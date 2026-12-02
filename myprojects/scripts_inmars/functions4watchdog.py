@@ -131,7 +131,15 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, f
     """    
     assert type(textstr)==str
     __watchdog_figure_ensure()
-    
+
+    nlines = textstr.count('\n')
+    if nlines < 2:
+        ha = 'center'
+        va = 'center'
+    else:
+        ha = 'left'
+        va = 'center'
+
     bbox=dict(
         facecolor='black',
         edgecolor='black',
@@ -141,7 +149,7 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, f
     fig.clf()
     fig.set_facecolor(facecolor)
     if textstr!='':
-        fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, horizontalalignment='center', color='white')
+        fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, ha=ha, va=va, color='white')
     __watchdog_figure_update(fig=fig, pausetime=duration)
     if backtoblack:
         fig.set_facecolor('black')
@@ -526,7 +534,7 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
     if noise_corrupted:
         message += "\nInfo: some chains do not have noise trace analysis."
     if OK:
-        message += "\nInfo: Array is 100% operational!"
+        message += "\n\nInfo: Array is 100% operational!"
 
     return message
 
