@@ -672,7 +672,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
                 textstr = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
-                exceptstr = str(e).ljust(30) if len(str(e))>30 else str(e)
+                exceptstr = str(e)[:30]+'...' if len(str(e))>30 else str(e)
                 textstr += '\n\nException was: \n%s'%exceptstr
                 textstr += '\nat a timeout of %i s'%timeout
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
@@ -689,7 +689,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     textstr = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
-                    exceptstr = str(e).ljust(30) if len(str(e))>30 else str(e)
+                    exceptstr = str(e)[:30]+'...' if len(str(e))>30 else str(e)
                     textstr += '\n\nException was: \n%s'%exceptstr
                     __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
         
@@ -783,7 +783,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
                 textstr = 'Reduction of WireScanner %i (%s) failed!'%(wscan, fe)
-                exceptstr = str(e).ljust(30) if len(str(e))>30 else str(e)
+                exceptstr = str(e)[:30]+'...' if len(str(e))>30 else str(e)
                 textstr += '\n\nException was: \n%s'%exceptstr
                 textstr += '\nat a timeout of %i s'%timeout
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
@@ -800,7 +800,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     textstr = 'Reduction of WireScanner %i (%s) failed!'%(wscan, fe)
-                    exceptstr = str(e).ljust(30) if len(str(e))>30 else str(e)
+                    exceptstr = str(e)[:30]+'...' if len(str(e))>30 else str(e)
                     textstr += '\n\nException was: \n%s'%exceptstr
                     __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
 
