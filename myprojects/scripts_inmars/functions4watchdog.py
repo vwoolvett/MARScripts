@@ -291,7 +291,7 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
             errorstr = errorstr.ljust(25)
 
             myannouncement = 'Writing scan %i (%s %s) to blacklist!'%(scan, fe, caltype)
-            __watchdog_announce(myannouncement)
+            __watchdog_announce(myannouncement, skip='below')
 
             f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype2write, timeout, errorstr, errordesc))
             f.close()
@@ -708,6 +708,9 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                     __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
 
+                # Separation print
+                print('\n\n\n')
+
             # exists but overwrite
             elif reductionexists==True and overwrite==True:
                 __watchdog_announce(starttext, skip='above')
@@ -723,6 +726,9 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                     resulttext, resultcolor = __watchdog_evaluate_calibration(fsweep, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
+
+                # Separation print
+                print('\n\n\n')
 
             # exists and not overwrite
             else:
@@ -817,6 +823,9 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
 
+                # Separation print
+                print('\n\n\n')
+
             # exists but overwrite
             if reductionexists==True and overwrite==True:
                 __watchdog_announce(starttext, skip='above')
@@ -835,6 +844,9 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
+
+                # Separation print
+                print('\n\n\n')
 
             # exists and not overwrite
             else:
