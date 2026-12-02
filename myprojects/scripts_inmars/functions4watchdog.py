@@ -694,22 +694,20 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
 
             # does not exist
             if reductionexists==False:
-                __watchdog_announce(starttext, skip='above')
+                __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, textstr=starttext)
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
-                reduceFsweep(fsweep, fe=fe, doReturn=True)
+                reduceFsweep(fsweep, fe=fe)
                 temp.alarm(0)
+                resulttext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
+                __watchdog_announce(resulttext, skip='below')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    resulttext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
-
-                # Separation print
-                print('\n\n\n')
 
             # exists but overwrite
             elif reductionexists==True and overwrite==True:
@@ -719,16 +717,14 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                     __watchdog_figure_flash(fig=fig, textstr=starttext)
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
-                reduceFsweep(fsweep, fe=fe, doReturn=True, overwrite=True)
+                reduceFsweep(fsweep, fe=fe, overwrite=True)
                 temp.alarm(0)
+                resulttext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
+                __watchdog_announce(resulttext, skip='below')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    resulttext, resultcolor = __watchdog_evaluate_calibration(fsweep, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
-
-                # Separation print
-                print('\n\n\n')
 
             # exists and not overwrite
             else:
@@ -814,17 +810,15 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, doPlot=False, fig=fig)
                 temp.alarm(0)
+                resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+                __watchdog_announce(resulttext, skip='below')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
-
-                # Separation print
-                print('\n\n\n')
 
             # exists but overwrite
             if reductionexists==True and overwrite==True:
@@ -836,17 +830,15 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, overwrite=True, doPlot=False, fig=fig)
                 temp.alarm(0)
+                resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+                __watchdog_announce(resulttext, skip='below')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, textstr=resulttext, facecolor=resultcolor)
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
-
-                # Separation print
-                print('\n\n\n')
 
             # exists and not overwrite
             else:
