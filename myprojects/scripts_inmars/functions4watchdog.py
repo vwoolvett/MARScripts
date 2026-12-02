@@ -43,9 +43,9 @@ def __watchdog_printlogo():
 
 
 def __watchdog_announce(text, delimiter='=', skip=None):
-
+    if type(text)!=str:
+        text = 'This print failed because argument is not string'
     mylines = text.split('\n')
-    #mylines = [line for line in mylines if line !='']
     lengths = [len(line) for line in mylines]
     longest = max(lengths)
 
