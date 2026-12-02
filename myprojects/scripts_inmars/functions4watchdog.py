@@ -484,22 +484,22 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
                 power.append(KID_power)
                 noise.append(tone['KID_amp_noise'] - KID_power)
 
-            if len(power) ==0:
-                message += "\nWarning: %s-%i has no valid KIDs"%(fe,chain)
-                OK=False 
-                continue
+        if len(power) ==0:
+            message += "\nWarning: %s-%i has no valid KIDs"%(fe,chain)
+            OK=False 
+            continue
 
-            if len(power)<(N_kids/2):
-                message += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,len(power))
+        if len(power)<(N_kids/2):
+            message += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,len(power))
 
-            if np.isnan(noise).all():
-                noise_corrupted=True  
+        if np.isnan(noise).all():
+            noise_corrupted=True  
 
-            else:  
-                Noise = np.nanmedian(noise)
-                if Noise>-90:
-                    message += "\nWarning: %s-%i has high noise level, %.1f dBc/Hz"%(fe,chain,Noise)
-                    OK=False
+        else:  
+            Noise = np.nanmedian(noise)
+            if Noise>-90:
+                message += "\nWarning: %s-%i has high noise level, %.1f dBc/Hz"%(fe,chain,Noise)
+                OK=False
 
         # calculate per-chain medians
         Placement = np.nanmedian(placement)*1E3
