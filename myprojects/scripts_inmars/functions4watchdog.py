@@ -421,6 +421,149 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 
 
 
+def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
+    """ Auxiliary function for text generation """
+    fD = reduceFsweep(scan, fe=fe, doReturn=True)
+    tone_list = fD.keys()
+
+    kids_indict = {}
+    kids_withcal = {}
+    kids_nocal = {}
+    bts_indict = {}
+
+    for tone in fD.keys():
+        if fD[tone]['type']=='KID':
+            kids_indict[tone] = fD[tone]
+            if type(fD[tone]['phData'])==int:
+                kids_nocal[tone] = fD[tone]
+            else:
+                kids_withcal[tone] = fD[tone]
+        else:
+            bts_indict[tone] = fD[tone]
+
+    kid_list = kids_indict.keys()
+    nrkids = len(kids_indict.keys())
+    nrinvalid = len(kids_nocal.keys())
+
+    # initiate message
+    message = 'Dictionary contains %i KIDs of which %i are missing phi2dF cal'%(nrkids, nrinvalid)
+
+    # next is from ArrayDiag
+    febe,av_chains,N_kids = getFebe(fe)
+    load=fD[tone_list[0]]['load']
+    T_sky = fD[tone_list[0]]['T_sky'] 
+    if 'SKY' not in load.upper():
+        message += "\nInfo: fsweep on %s"%load
+    else:
+        if T_sky>200:
+            message += "\nInfo: T_sky is %i K!"%T_sky
+
+    # loop over chains
+    for chain in av_chains:
+        placement=[]
+        noise=[]
+        depth=[]
+        power=[]
+        responsivity=[]
+
+        kids=range((chain-1)*N_kids+1,chain*N_kids)
+        for kid in kids:
+            if kid not in tone_list:
+                pass
+            else:
+                tone=fD[kid]
+                placement.append( tone['actual_freq'] - tone['freq'])
+                depth.append(tone['depth'])
+                responsivity.append(tone['responsivity'])
+
+                #Correct tone power by resonance deep:
+                Z_0 =  tone['circleI'] + 1j*tone['circleQ']
+                r   =  tone['circleR']
+                aux = 30 - 10*np.log10(50)
+                KID_power = (20*np.log10(np.abs(Z_0)+r) + aux)
+                power.append(KID_power)
+                noise.append(tone['KID_amp_noise'] - KID_power)
+
+            if len(power) ==0:
+                message += "\nWarning: %s-%i has no valid KIDs"%(fe,chain)
+                OK=False 
+                continue
+
+            if len(power)<(N_kids/2):
+                message += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,len(power))
+
+            if np.isnan(noise).all():
+                noise_corrupted=True  
+
+            else:  
+                Noise = np.nanmedian(noise)
+                if Noise>-90:
+                    message += "\nWarning: %s-%i has high noise level, %.1f dBc/Hz"%(fe,chain,Noise)
+                    OK=False
+
+        # calculate per-chain medians
+        Placement = np.nanmedian(placement)*1E3
+        Depth = np.nanmedian(depth)
+        Power = np.nanmedian(power)
+        Responsivity = np.nanmedian(responsivity)
+        message += "\nInfo: %s-%i has an average responsivity of %.1f [rad/MHz]"%(fe,chain,Responsivity)
+        if Power<-60:
+            message += "\nWarning: %s-%i has low power signals, %.1f dBm"%(fe,chain,Power)
+            OK=False 
+        elif T_sky<120 and Depth>-2:
+            message += "\nWarning:%s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
+            OK=False 
+        elif T_sky<160 and Depth>-1.5:
+            message += "\nWarning:%s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
+            OK=False 
+        elif np.abs(Placement)>81:
+            message += "\nWarning:%s-%i: tones are not in resonance, Delta frequency is %i KHz"%(fe,chain,Placement)
+            OK=False 
+        else:
+            pass
+    if noise_corrupted:
+        message += "\nInfo: some chains do not have noise trace analysis."
+    if OK:
+        message += "\nInfo: Array is 100% operational!"
+
+    return message
+
+
+
+def __watchdog_generate_statistics_WireScan(scan, fe='LFA'):
+    """ Auxiliary function for text generation """
+    wscan_dict = reduceWireScan(scan, fe=fe, doReturn=True)
+    return 'Placeholder text'
+
+
+
+
+def __watchdog_generate_statistics_text(scan, fe='LFA'):
+    """ Generates text for figure update """
+    fe = str.upper(fe)
+    assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
+
+    # if it is Fsweep or WireScanner
+    Fsweep_exists = os.path.exists('CalFiles/fsweep_%s_%s.csv'%(scan, fe))
+    Wscan_exists = os.path.exists('CalFiles/beam_scanner_%s_%s.csv'%(scan, fe))
+
+    # determine if it is Fsweep or Wirescanner
+    iskidcal = True if (Fsweep_exists or Wscan_exists) else False
+
+    if iskidcal and Fsweep_exists:
+        text = __watchdog_generate_statistics_Fsweep(scan, fe=fe)
+        return text
+    
+    if iskidcal and Wscan_exists:
+        text = __watchdog_generate_statistics_WireScan(scan, fe=fe)
+        return text
+    
+    if iskidcal==False:
+        print('REDUCTION OUTPUT ONLY AVAILABLE FOR FSWEEPS AND WIRESCANS')
+        return ''
+    
+
+
 def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doPlot=True, fig=None):
     import signal as temp
     fe = str.upper(fe)
@@ -452,8 +595,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     mytext  = 'Reduction of Fsweep %s (%s) successful!\n'%(fsweep, fe)
-                    mytext += '\n'
-                    mytext += 'Statistics (to be implemented):'
+                    mytext += '\n' + __watchdog_generate_statistics_text(fsweep, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
                     __watchdog_figure_text(fig=fig, textstr=mytext, facecolor='green')
 
@@ -469,8 +611,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     mytext  = 'Reduction of Fsweep %s (%s) successful!\n'%(fsweep, fe)
-                    mytext += '\n'
-                    mytext += 'Statistics (to be implemented):'
+                    mytext += '\n' + __watchdog_generate_statistics_text(fsweep, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
                     __watchdog_figure_text(fig=fig, textstr=mytext, facecolor='green')
 
@@ -552,6 +693,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     mytext = 'Reduction of WireScan %s (%s) successful!'%(wscan, fe)
+                    mytext += '\n' + __watchdog_generate_statistics_text(wscan, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
@@ -568,6 +710,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     mytext = 'Reduction of WireScan %s (%s) successful!'%(wscan, fe)
+                    mytext += '\n' + __watchdog_generate_statistics_text(wscan, fe=fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
                     __watchdog_figure_ensure()
                     reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
@@ -621,7 +764,8 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
 
 def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstloop=True):
-    assert str.upper(fe) in ['LFA', 'HFA'], 'fe must be LFA or HFA'
+    fe = str.upper(fe)
+    assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
 
     # Check current directory is a "Reduction" directory, otherwise ask if continue
     if firstloop==True:
