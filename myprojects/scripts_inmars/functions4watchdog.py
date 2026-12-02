@@ -459,6 +459,8 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
             message += "\nInfo: T_sky is %i K!"%T_sky
 
     # loop over chains
+    noise_corrupted=False
+    OK=True
     for chain in av_chains:
         placement=[]
         noise=[]
