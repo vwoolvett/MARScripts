@@ -442,7 +442,11 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             else:
                 already_reduced += 1
 
-        # if failed, write to blacklist unless CTRL+C
+        # if failed, write to blacklist unless CTRL+C or TclError (matplotlib)
+        except TclError:
+            temp.alarm(0)
+            pass
+        
         except KeyboardInterrupt:
             temp.alarm(0)
             pass
@@ -529,7 +533,11 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             else:
                 already_reduced += 1
 
-        # if failed, write to blacklist unless CTRL+C
+        # if failed, write to blacklist unless CTRL+C or TclError (matplotlib)
+        except TclError:
+            temp.alarm(0)
+            pass
+
         except KeyboardInterrupt:
             temp.alarm(0)
             pass
