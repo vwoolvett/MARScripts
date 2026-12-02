@@ -20,7 +20,11 @@ def __watchdog_printlogo():
 
 
 def __watchdog_announce(text, delimiter='=', skip=None):
-    line = delimiter*78
+    if len(text)>78:
+        text = text[:78]
+
+    line = delimiter*len(text)
+    
     if skip != None:
         if str.upper(skip) in ['ABOVE', 'BOTH']:
             print('\n\n\n')
