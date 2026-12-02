@@ -104,7 +104,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, textstr='', fontsize=20,
         fig.clf()
         fig.set_facecolor(color)
         if textstr!='':
-            fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, ha='left', va='center', color='white')
+            fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, ha='center', va='center', color='white')
         __watchdog_figure_update(fig=fig, pausetime=flashtime)
 
     if backtoblack:
@@ -149,7 +149,7 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, textstr='', fontsize=20, f
     fig.clf()
     fig.set_facecolor(facecolor)
     if textstr!='':
-        fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, ha='left', va='center', color='white')
+        fig.text(0.5, 0.5, textstr, bbox=bbox, fontdict={'fontsize':fontsize}, ha='center', va='center', color='white')
     __watchdog_figure_update(fig=fig, pausetime=duration)
     if backtoblack:
         fig.set_facecolor('black')
