@@ -43,6 +43,16 @@ def __watchdog_printlogo():
 
 
 def __watchdog_announce(text, delimiter='=', skip=None):
+    """
+    Prints selected text with delimiter lines and optinal spacing
+
+    @param text: text to print
+    @type text: str
+    @param delimiter: delimiter character, any ASCII
+    @type delimiter: str
+    @param skip: None, 'above', 'below', or 'both', adds spacing accordingly
+    @type skip: None or str
+    """
     if type(text)!=str:
         text = 'This print failed because argument is not string'
     mylines = text.split('\n')
@@ -223,6 +233,18 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20, face
 
 
 
+def __watchdog_openPGP():
+    """ Opens the PGPlot window """
+    DeviceHandler.openDev()
+
+
+
+def __watchdog_closePGP():
+    """ Closes the PGPlot window """
+    DeviceHandler.closeDev()
+
+
+
 def __watchdog_timeout_handler(signum, frame):
     raise TimeoutError('Reduction timed out')
 
@@ -342,158 +364,6 @@ def __watchdog_readblacklist(fe='LFA', returnDict=False):
             blacklist = [blacklisted for blacklisted in blacklistdict.keys()]
             blacklist.sort()
             return blacklist
-
-
-
-def __watchdog_findCalScans(fe='LFA', verbose=False):
-    """ 
-    Reads Obslogs and finds all calibration scans for chosen frontend
-
-    @param fe: frontend, LFA or HFA
-    @type fe: str
-    @param verbose: print scan selection list or not (default False)
-    @type verbose: bool
-    @return: 3-tuple: list of calibration scans, Fsweeps, and WireScans
-    """
-    fe = str.upper(fe)
-    assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
-
-    # Create Blacklist if non-existent
-    __watchdog_checkblacklist()
-
-    # Read blacklist
-    blacklist = __watchdog_readblacklist(fe=fe)
-
-    # no HFA-only mode, so:
-    FeBedict = {'LFA': 'AMKID870-AMKID870BE', 'HFA':'AMKID350-AMKID350BE'}
-    febe = FeBedict[fe]
-
-    scanlist = []
-    calscanlist = []
-    fsweep_list = []
-    wscan_list = []
-    messages = []
-    files = os.listdir('../obslogs')
-    c=0
-    for file in files:
-        fullfilename = '../obslogs/' + file
-        f = open(fullfilename,'r')
-        lines = f.readlines()
-        index = 0
-        start = False
-        keys = []
-        for index in range(len(lines)):
-            line = lines[index]
-            if line[0:4]=='<th>':
-                keys.append(line[4:-6])
-                index+=1
-            elif line[0:4]=='<tr>':
-                start=True
-                index+=1    
-            elif line[0:5]=='</tr>':
-                index+=1
-            else:
-                index+=1
-            if start:
-                message=''
-                scan=0 
-                for key in keys:
-                    line=lines[index]
-                    index+=1 
-                    if key == 'Scan':                               # 0
-                        scan_int = int(line[4:-6])
-                        scan = (line[4:-6].ljust(6) + ' | ')
-
-                    if key == 'Source':                             # 1 
-                        src = (line[4:-6].ljust(12) + ' | ') 
-
-                    if key == 'Scan type':                          # 2
-                        scantype = (line[4:-6].ljust(12) + ' | ')
-
-                    if key == 'Observ. mode':                       # 3
-                        mode = (line[4:-6].ljust(12) + ' | ')
-
-                    if key == 'Frontend-backend':                   # 4
-                        thisFeBe = line[4:-6]
-                        if FeBedict['HFA'] in thisFeBe:
-                            thisfe = ('LFA + HFA'.ljust(9) + ' | ')
-                        elif FeBedict['LFA'] in thisFeBe:
-                            thisfe = ('LFA'.ljust(9) + ' | ')
-                        else:
-                            thisfe = ('NOT AMKID!'.ljust(9) + ' | ')
-
-                    if key == 'Command':
-                        command = (line[4:-6].ljust(12) + ' | ')
-                        # only add first 12 characters
-                        command = command[:12] + ' | '              # 5
-
-                    if key == 'Scan duration':
-                        duration = (line[4:-6].ljust(8) + ' | ')    # 6
-
-                    if key == 'Scan status':
-                        status = (line[4:-6].ljust(12) + ' | ')     # 7
-
-                    if key == 'Comment':                            # last
-                        comment = (line[4:-6])[0:85]       
-                        message += scan + src + scantype + mode + thisfe +\
-                                   command + duration + status
-
-                start = False
-
-                # If it is a calibration
-                if (('calibrate(' in command)\
-                    or ('beamscan(' in command))\
-                    and 'go(' not in command\
-                    and 'load(' not in command\
-                    and fe in thisfe\
-                    and 'OK' in status:
-
-                    # and is finished and not in blacklist, consider it
-                    if '-999' not in duration and scan_int not in blacklist:
-                        message += 'SCAN CONSIDERED'.ljust(15) + ' | '
-                        message += comment
-                        calscanlist.append(scan_int)
-                        if 'calibrate(' in command:
-                            fsweep_list.append(scan_int)
-                        if 'beamscan(' in command:
-                            wscan_list.append(scan_int)
-
-                    # if is finished but blacklisted for timeout, mention
-                    elif '-999' not in duration and scan_int in blacklist:
-                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
-                        message += comment
-
-                    # if ongoing, don't add
-                    else:
-                        message += 'SCAN ONGOING'.ljust(15) + ' | '
-                        message += comment
-
-                # not a calibration
-                else:
-                    message += 'SCAN DISCARDED'.ljust(15) + ' | '
-                    message += comment
-
-                if len(keys) != 0:
-                    keys_toshow = keys
-                    c+=1
-                scanlist.append(scan_int)
-                messages.append(message)
-
-    scanarr = np.array(scanlist)
-    order = scanarr.argsort()
-    messages_sorted = [messages[i] for i in order]
-    if verbose:
-        for message in messages_sorted:
-            print(message)
-        print('============')
-        print('OBSLOG KEYS:')
-        print('============')
-        print(keys_toshow)
-
-    calscanlist.sort()
-    fsweep_list.sort()
-    wscan_list.sort()
-    return calscanlist, fsweep_list, wscan_list
 
 
 
@@ -643,7 +513,6 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
 
 
 
-
 def __watchdog_evaluate_calibration(scan, fe='LFA'):
     """ Generates text for figure update """
     fe = str.upper(fe)
@@ -667,6 +536,346 @@ def __watchdog_evaluate_calibration(scan, fe='LFA'):
     if iskidcal==False:
         print('REDUCTION OUTPUT ONLY AVAILABLE FOR FSWEEPS AND WIRESCANS')
         return '', 'black'
+
+
+
+def __watchdog_findCalScans_old(fe='LFA', verbose=False):
+    """ 
+    Reads Obslogs and finds all calibration scans for chosen frontend
+
+    @param fe: frontend, LFA or HFA
+    @type fe: str
+    @param verbose: print scan selection list or not (default False)
+    @type verbose: bool
+    @return: 3-tuple: list of calibration scans, Fsweeps, and WireScans
+    """
+    fe = str.upper(fe)
+    assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
+
+    # Create Blacklist if non-existent
+    __watchdog_checkblacklist()
+
+    # Read blacklist
+    blacklist = __watchdog_readblacklist(fe=fe)
+
+    # no HFA-only mode, so:
+    FeBedict = {'LFA': 'AMKID870-AMKID870BE', 'HFA':'AMKID350-AMKID350BE'}
+    febe = FeBedict[fe]
+
+    scanlist = []
+    calscanlist = []
+    fsweep_list = []
+    wscan_list = []
+    messages = []
+    files = os.listdir('../obslogs')
+    c=0
+    for file in files:
+        fullfilename = '../obslogs/' + file
+        f = open(fullfilename,'r')
+        lines = f.readlines()
+        index = 0
+        start = False
+        keys = []
+        for index in range(len(lines)):
+            line = lines[index]
+            if line[0:4]=='<th>':
+                keys.append(line[4:-6])
+                index+=1
+            elif line[0:4]=='<tr>':
+                start=True
+                index+=1    
+            elif line[0:5]=='</tr>':
+                index+=1
+            else:
+                index+=1
+            if start:
+                message=''
+                scan=0 
+                for key in keys:
+                    line=lines[index]
+                    index+=1 
+                    if key == 'Scan':                               # 0
+                        scan_int = int(line[4:-6])
+                        scan = (line[4:-6].ljust(6) + ' | ')
+
+                    if key == 'Source':                             # 1 
+                        src = (line[4:-6].ljust(12) + ' | ') 
+
+                    if key == 'Scan type':                          # 2
+                        scantype = (line[4:-6].ljust(12) + ' | ')
+
+                    if key == 'Observ. mode':                       # 3
+                        mode = (line[4:-6].ljust(12) + ' | ')
+
+                    if key == 'Frontend-backend':                   # 4
+                        thisFeBe = line[4:-6]
+                        if FeBedict['HFA'] in thisFeBe:
+                            thisfe = ('LFA + HFA'.ljust(9) + ' | ')
+                        elif FeBedict['LFA'] in thisFeBe:
+                            thisfe = ('LFA'.ljust(9) + ' | ')
+                        else:
+                            thisfe = ('NOT AMKID!'.ljust(9) + ' | ')
+
+                    if key == 'Command':
+                        command = (line[4:-6].ljust(12) + ' | ')
+                        # only add first 12 characters
+                        command = command[:12] + ' | '              # 5
+
+                    if key == 'Scan duration':
+                        duration = (line[4:-6].ljust(8) + ' | ')    # 6
+
+                    if key == 'Scan status':
+                        status = (line[4:-6].ljust(12) + ' | ')     # 7
+
+                    if key == 'Comment':                            # last
+                        comment = (line[4:-6])[0:85]       
+                        message += scan + src + scantype + mode + thisfe +\
+                                   command + duration + status
+
+                start = False
+
+                # If it is a KID calibration
+                if (('calibrate(' in command)\
+                    or ('beamscan(' in command))\
+                    and 'go(' not in command\
+                    and 'load(' not in command\
+                    and fe in thisfe\
+                    and 'OK' in status:
+
+                    # and is finished and not in blacklist, consider it
+                    if '-999' not in duration and scan_int not in blacklist:
+                        message += 'SCAN CONSIDERED'.ljust(15) + ' | '
+                        message += comment
+                        calscanlist.append(scan_int)
+                        if 'calibrate(' in command:
+                            fsweep_list.append(scan_int)
+                        if 'beamscan(' in command:
+                            wscan_list.append(scan_int)
+
+                    # if is finished but blacklisted, mention
+                    elif '-999' not in duration and scan_int in blacklist:
+                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
+                        message += comment
+
+                    # if ongoing, don't add
+                    else:
+                        message += 'SCAN ONGOING'.ljust(15) + ' | '
+                        message += comment
+
+                # not a calibration
+                else:
+                    message += 'SCAN DISCARDED'.ljust(15) + ' | '
+                    message += comment
+
+                if len(keys) != 0:
+                    keys_toshow = keys
+                    c+=1
+                scanlist.append(scan_int)
+                messages.append(message)
+
+    scanarr = np.array(scanlist)
+    order = scanarr.argsort()
+    messages_sorted = [messages[i] for i in order]
+    if verbose:
+        for message in messages_sorted:
+            print(message)
+        print('============')
+        print('OBSLOG KEYS:')
+        print('============')
+        print(keys_toshow)
+
+    calscanlist.sort()
+    fsweep_list.sort()
+    wscan_list.sort()
+    return calscanlist, fsweep_list, wscan_list
+
+
+
+def __watchdog_findCalScans(fe='LFA', verbose=False):
+    """ 
+    Reads Obslogs and finds all calibration scans for chosen frontend
+
+    @param fe: frontend, LFA or HFA
+    @type fe: str
+    @param verbose: print scan selection list or not (default False)
+    @type verbose: bool
+    @return: 6-tuple: list of calibration scans, Fsweeps, WireScans, Pointings, Focus, and Calibrators
+    """
+    fe = str.upper(fe)
+    assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
+
+    # Create Blacklist if non-existent
+    __watchdog_checkblacklist()
+
+    # Read 
+
+    # Read blacklist
+    blacklist = __watchdog_readblacklist(fe=fe)
+
+    # no HFA-only mode, so:
+    FeBedict = {'LFA': 'AMKID870-AMKID870BE', 'HFA':'AMKID350-AMKID350BE'}
+    febe = FeBedict[fe]
+
+    scanlist = []
+    calscanlist = []
+    fsweep_list = []
+    wscan_list = []
+    pointing_list = []
+    focus_list = []
+    calibrator_list = []
+
+    messages = []
+    files = os.listdir('../obslogs')
+    c=0
+    for file in files:
+        fullfilename = '../obslogs/' + file
+        f = open(fullfilename,'r')
+        lines = f.readlines()
+        index = 0
+        start = False
+        keys = []
+        for index in range(len(lines)):
+            line = lines[index]
+            if line[0:4]=='<th>':
+                keys.append(line[4:-6])
+                index+=1
+            elif line[0:4]=='<tr>':
+                start=True
+                index+=1    
+            elif line[0:5]=='</tr>':
+                index+=1
+            else:
+                index+=1
+            if start:
+                message=''
+                scan=0 
+                for key in keys:
+                    line=lines[index]
+                    index+=1 
+                    if key == 'Scan':                               # 0
+                        scan_int = int(line[4:-6])
+                        scan = (line[4:-6].ljust(6) + ' | ')
+
+                    if key == 'Source':                             # 1 
+                        src = (line[4:-6].ljust(12) + ' | ') 
+
+                    if key == 'Scan type':                          # 2
+                        scantype = (line[4:-6].ljust(12) + ' | ')
+
+                    if key == 'Observ. mode':                       # 3
+                        mode = (line[4:-6].ljust(12) + ' | ')
+
+                    if key == 'Frontend-backend':                   # 4
+                        thisFeBe = line[4:-6]
+                        if FeBedict['HFA'] in thisFeBe:
+                            thisfe = ('LFA + HFA'.ljust(9) + ' | ')
+                        elif FeBedict['LFA'] in thisFeBe:
+                            thisfe = ('LFA'.ljust(9) + ' | ')
+                        else:
+                            thisfe = ('NOT AMKID!'.ljust(9) + ' | ')
+
+                    if key == 'Command':
+                        command = (line[4:-6].ljust(12) + ' | ')
+                        # only add first 12 characters
+                        command = command[:12] + ' | '              # 5
+
+                    if key == 'Scan duration':
+                        duration = (line[4:-6].ljust(8) + ' | ')    # 6
+
+                    if key == 'Scan status':
+                        status = (line[4:-6].ljust(12) + ' | ')     # 7
+
+                    if key == 'Comment':                            # last
+                        comment = (line[4:-6])[0:85]       
+                        message += scan + src + scantype + mode + thisfe +\
+                                   command + duration + status
+
+                start = False
+
+                # If it is a KID calibration
+                if (('calibrate(' in command) or ('beamscan(' in command))\
+                    and 'go(' not in command\
+                    and 'load(' not in command\
+                    and fe in thisfe\
+                    and 'OK' in status:
+
+                    # and is finished and not in blacklist, consider it
+                    if '-999' not in duration and scan_int not in blacklist:
+                        message += 'SCAN CONSIDERED'.ljust(15) + ' | '
+                        message += comment
+                        calscanlist.append(scan_int)
+                        if 'calibrate(' in command:
+                            fsweep_list.append(scan_int)
+                        if 'beamscan(' in command:
+                            wscan_list.append(scan_int)
+
+                    # if is finished but blacklisted, mention
+                    elif '-999' not in duration and scan_int in blacklist:
+                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
+                        message += comment
+
+                    # if ongoing, don't add
+                    else:
+                        message += 'SCAN ONGOING'.ljust(15) + ' | '
+                        message += comment
+
+                # If it is a TELESCOPE/FLUX calibration
+                elif (('calibrate(' in command) or ('beamscan(' in command))\
+                    and 'go(' not in command\
+                    and 'load(' not in command\
+                    and fe in thisfe\
+                    and 'OK' in status\
+                    and False:  # Placeholder
+
+                    # and is finished and not in blacklist, consider it
+                    if '-999' not in duration and scan_int not in blacklist:
+                        message += 'SCAN CONSIDERED'.ljust(15) + ' | '
+                        message += comment
+                        calscanlist.append(scan_int)
+                        if 'calibrate(' in command:
+                            fsweep_list.append(scan_int)
+                        if 'beamscan(' in command:
+                            wscan_list.append(scan_int)
+
+                    # if is finished but blacklisted, mention
+                    elif '-999' not in duration and scan_int in blacklist:
+                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
+                        message += comment
+
+                    # if ongoing, don't add
+                    else:
+                        message += 'SCAN ONGOING'.ljust(15) + ' | '
+                        message += comment
+
+                # not a calibration of any type
+                else:
+                    message += 'SCAN DISCARDED'.ljust(15) + ' | '
+                    message += comment
+
+                if len(keys) != 0:
+                    keys_toshow = keys
+                    c+=1
+                scanlist.append(scan_int)
+                messages.append(message)
+
+    scanarr = np.array(scanlist)
+    order = scanarr.argsort()
+    messages_sorted = [messages[i] for i in order]
+    if verbose:
+        for message in messages_sorted:
+            print(message)
+        print('============')
+        print('OBSLOG KEYS:')
+        print('============')
+        print(keys_toshow)
+
+    calscanlist.sort()
+    fsweep_list.sort()
+    wscan_list.sort()
+    pointing_list.sort()
+    focus_list.sort()
+    calibrator_list.sort()
+    return calscanlist, fsweep_list, wscan_list, pointing_list, focus_list, calibrator_list
     
 
 
@@ -953,7 +1162,6 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
                 firstloop=False
                 pass
 
-
     # check blacklist
     __watchdog_checkblacklist()
 
@@ -975,7 +1183,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
         # print logo
         __watchdog_printlogo()
         info('Watchdog in single-run mode for %s.'%fe)
-        calscan_list, fsweep_list, wscan_list = __watchdog_findCalScans(fe=fe)
+        calscan_list, fsweep_list, wscan_list, pointing_list, focus_list, calibrator_list = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
 
@@ -983,7 +1191,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
         # print logo
         __watchdog_printlogo()
         info('Watchdog in loop mode for %s, CTRL+C to exit!'%fe)
-        calscan_list, fsweep_list, wscan_list = __watchdog_findCalScans(fe=fe)
+        calscan_list, fsweep_list, wscan_list, pointing_list, focus_list, calibrator_list = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         info('Checking back in 5 seconds...')
