@@ -35,6 +35,8 @@ def __watchdog_figure_ensure():
     else:
         # if Window closed, reopen
         if __watchdog_MPL_figure.canvas.manager.window==None:
+            # Close preexisting figures, each watchdog function call has its own
+            plt.close()
             __watchdog_MPL_figure = None
             __watchdog_MPL_figure = plt.figure(figsize=(10,10))
             __watchdog_MPL_figure.canvas.set_window_title(figtitle)
@@ -776,9 +778,6 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstloop=True):
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
-
-    # Close preexisting figures, each watchdog function call has its own
-    plt.close()
 
     # Check current directory is a "Reduction" directory, otherwise ask if continue
     if firstloop==True:
