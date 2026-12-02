@@ -754,7 +754,8 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
     # Create Blacklist if non-existent
     __watchdog_checkblacklist()
 
-    # Read 
+    # Read SciTarget scans
+    scitargets = __watchdog_readSciTargets()
 
     # Read blacklist
     blacklist = __watchdog_readblacklist(fe=fe)
@@ -804,7 +805,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                         scan = (line[4:-6].ljust(6) + ' | ')
 
                     if key == 'Source':                             # 1 
-                        src = (line[4:-6].ljust(12) + ' | ') 
+                        src = (line[4:-6].ljust(20) + ' | ') 
 
                     if key == 'Scan type':                          # 2
                         scantype = (line[4:-6].ljust(12) + ' | ')
@@ -866,8 +867,8 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                         message += 'SCAN ONGOING'.ljust(15) + ' | '
                         message += comment
 
-                # If it is a TELESCOPE/FLUX calibration
-                elif (('calibrate(' in command) or ('beamscan(' in command))\
+                # If it is a TELESCOPE/FLUX calibration done in a non-science target
+                elif (('point(' in command) or ('focus(' in command))\
                     and 'go(' not in command\
                     and 'load(' not in command\
                     and fe in thisfe\
