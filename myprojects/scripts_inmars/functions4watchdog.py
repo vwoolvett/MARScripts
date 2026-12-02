@@ -623,6 +623,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe, doReturn=True)
+                temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     mytext  = __watchdog_generate_statistics_text(fsweep, fe=fe)
@@ -639,6 +640,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe, doReturn=True, overwrite=True)
+                temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     mytext  = __watchdog_generate_statistics_text(fsweep, fe=fe)
@@ -721,6 +723,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, doPlot=False, fig=fig)
+                temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     mytext = __watchdog_generate_statistics_text(wscan, fe=fe)
@@ -739,6 +742,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, overwrite=True, doPlot=False, fig=fig)
+                temp.alarm(0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     mytext = __watchdog_generate_statistics_text(wscan, fe=fe)
@@ -832,7 +836,8 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
     fe = str.upper(fe)
 
     if timeout=='default':
-        timeout = 60 if fe=='LFA' else 180  # 3x KIDs in HFA
+        lfatimeout = 120
+        timeout = lfatimeout if fe=='LFA' else 3*lfatimeout  # 3x KIDs in HFA
     else:
         timeout = int(timeout)
         assert timeout < 600, 'Timeout is larger than 10 minutes!'
