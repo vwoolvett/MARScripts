@@ -667,7 +667,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             # check reduction exists
             reductionexists = os.path.exists('CalFiles/fsweep_%s_%s.csv'%(fsweep, fe))
             starttext  = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
-            starttext += '\nTimeout in %i seconds, be patient...'%timeout
+            starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
 
             # does not exist
             if reductionexists==False:
@@ -780,7 +780,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             # check reduction exists
             reductionexists = os.path.exists('CalFiles/beam_scanner_%s_%s.csv'%(wscan, fe))
             starttext  = 'Now processing WireScan %s (%s)!'%(wscan, fe)
-            starttext += '\nTimeout in %i seconds, be patient...'%timeout
+            starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
 
             # does not exist
             if reductionexists==False:
