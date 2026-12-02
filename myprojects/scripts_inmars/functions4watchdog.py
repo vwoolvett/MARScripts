@@ -481,7 +481,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
         # if failed, write to blacklist unless CTRL+C
         except KeyboardInterrupt:
             temp.alarm(0)
-            pass
+            raise KeyboardInterrupt
 
         except AssertionError:
             temp.alarm(0)
@@ -580,7 +580,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
         # if failed, write to blacklist unless CTRL+C
         except KeyboardInterrupt:
             temp.alarm(0)
-            pass
+            raise KeyboardInterrupt
 
         except AssertionError:
             temp.alarm(0)
