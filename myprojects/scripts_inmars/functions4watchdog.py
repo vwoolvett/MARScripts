@@ -548,7 +548,7 @@ def __watchdog_generate_statistics_Fsweep(scan, fe='LFA'):
     myheader  = 'Reduction of Fsweep %s (%s) %s!'%(scan, fe, status)
     message = myheader + '\n\n' + message
     if len(messagewarnings)>0:
-        message += '\n\n' + messagewarnings
+        message += '\n' + messagewarnings
 
     return message
 
@@ -558,7 +558,7 @@ def __watchdog_generate_statistics_WireScan(scan, fe='LFA'):
     """ Auxiliary function for text generation """
     wscan_dict = reduceWireScan(scan, fe=fe, doReturn=True)
 
-    message = ''
+    message = 'Placeholder text'
 
     status = 'successful'# if True else 'complete but with warnings'
     myheader = 'Reduction of WireScan %s (%s) %s!'%(scan, fe, status)
