@@ -816,11 +816,11 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                     if key == 'Frontend-backend':                   # 4
                         thisFeBe = line[4:-6]
                         if FeBedict['HFA'] in thisFeBe:
-                            thisfe = ('LFA + HFA'.ljust(9) + ' | ')
+                            thisfe = ('LFA + HFA'.ljust(12) + ' | ')
                         elif FeBedict['LFA'] in thisFeBe:
-                            thisfe = ('LFA'.ljust(9) + ' | ')
+                            thisfe = ('LFA'.ljust(12) + ' | ')
                         else:
-                            thisfe = ('NOT AMKID!'.ljust(9) + ' | ')
+                            thisfe = ('NOT AMKID!'.ljust(12) + ' | ')
 
                     if key == 'Command':
                         command = (line[4:-6].ljust(12) + ' | ')
