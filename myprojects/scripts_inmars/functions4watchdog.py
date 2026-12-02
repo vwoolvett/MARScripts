@@ -442,11 +442,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             else:
                 already_reduced += 1
 
-        # if failed, write to blacklist unless CTRL+C or TclError (matplotlib)
-        except TclError:
-            temp.alarm(0)
-            pass
-        
+        # if failed, write to blacklist unless CTRL+C
         except KeyboardInterrupt:
             temp.alarm(0)
             pass
@@ -533,11 +529,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             else:
                 already_reduced += 1
 
-        # if failed, write to blacklist unless CTRL+C or TclError (matplotlib)
-        except TclError:
-            temp.alarm(0)
-            pass
-
+        # if failed, write to blacklist unless CTRL+C
         except KeyboardInterrupt:
             temp.alarm(0)
             pass
@@ -558,6 +550,8 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
         except Exception as e:
             temp.alarm(0)
+            print('\n\nHERE')
+            print('%s, %s, %s'%(type(e), type(e).__name__, e.message))
             __watchdog_write_to_blacklist(wscan,fe,'WireScanner',e,0)
             if doPlot and fig is not None:
                 textstr = 'Reduction of WireScanner %i (%s) failed:\n%s'%(wscan, fe, type(e).__name__)
