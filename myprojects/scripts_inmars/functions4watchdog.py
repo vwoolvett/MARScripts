@@ -20,17 +20,36 @@ def __watchdog_printlogo():
 
 
 def __watchdog_announce(text, delimiter='=', skip=None):
-    if len(text)>78:
-        text = text[:78]
 
-    line = delimiter*len(text)
+    mylines = text.split('\n')
+    mylines = [line for line in mylines if line !='']
+    lengths = [len(line) for line in mylines]
+    longest = max(lengths)
+
+    mynewlines = []
+
+    # cap & cut
+    if longest>80:
+        longest = 80
+        for lineidx in range(len(mylines)):
+            if len(mylines[lineidx])>80:
+                mynewlines.append(mylines[lineidx][:80])
+            else:
+                mynewlines.append(mylines[lineidx])
+    else:
+        mynewlines = mylines
     
+    linetext = delimiter*longest
+
     if skip != None:
         if str.upper(skip) in ['ABOVE', 'BOTH']:
             print('\n\n\n')
-    print(line)
-    print(text)
-    print(line)
+
+    print(linetext)
+    for line in mynewlines:
+        print(line)
+    print(linetext)
+
     if skip != None:
         if str.upper(skip) in ['BELOW', 'BOTH']:
             print('\n\n\n')
@@ -249,7 +268,7 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
             errorstr = errorstr.ljust(25)
 
             myannouncement = 'Writing scan %i (%s %s) to blacklist!'%(scan, fe, caltype)
-            __watchdog_announce(myannouncement)
+            __watchdog_announce(myannouncement, delimiter='*')
 
             f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype2write, timeout, errorstr, errordesc))
             f.close()
@@ -652,7 +671,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
 
             # does not exist
             if reductionexists==False:
-                __watchdog_announce(starttext, delimiter='-', skip='above')
+                __watchdog_announce(starttext, skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, textstr=starttext)
@@ -671,7 +690,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
 
             # exists but overwrite
             elif reductionexists==True and overwrite==True:
-                __watchdog_announce(starttext, delimiter='-', skip='above')
+                __watchdog_announce(starttext, skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, textstr=starttext)
@@ -765,7 +784,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
             # does not exist
             if reductionexists==False:
-                __watchdog_announce(starttext, delimiter='-', skip='above')
+                __watchdog_announce(starttext, skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, textstr=starttext)
@@ -787,7 +806,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
             # exists but overwrite
             if reductionexists==True and overwrite==True:
-                __watchdog_announce(starttext, delimiter='-', skip='above')
+                __watchdog_announce(starttext, skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, textstr=starttext)
