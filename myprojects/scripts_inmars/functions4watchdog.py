@@ -19,13 +19,13 @@ def __watchdog_printlogo():
 
 
 
-def __watchdog_announce(str, delimiter='=', skip=None):
+def __watchdog_announce(text, delimiter='=', skip=None):
     line = delimiter*78
     if skip != None:
         if str.upper(skip) in ['ABOVE', 'BOTH']:
             print('\n\n\n')
     print(line)
-    print(str)
+    print(text)
     print(line)
     if skip != None:
         if str.upper(skip) in ['BELOW', 'BOTH']:
