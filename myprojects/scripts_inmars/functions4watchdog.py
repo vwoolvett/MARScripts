@@ -4,6 +4,11 @@
 # Initialize watchdog variables
 __watchdog_MPL_figure = None
 
+
+
+# =============================================================================
+# Printing functions
+# =============================================================================
 def __watchdog_printlogo():
     watchdog_logo = \
     """
@@ -89,6 +94,17 @@ def __watchdog_announce(text, delimiter='=', skip=None):
 
 
 
+# =============================================================================
+# Timeout handler
+# =============================================================================
+def __watchdog_timeout_handler(signum, frame):
+    raise TimeoutError('Reduction timed out')
+
+
+
+# =============================================================================
+# MPL figure functions
+# =============================================================================
 def __watchdog_figure_ensure():
     """ Ensures watchdog figure exists, is plottable, and is blank """
 
@@ -233,6 +249,9 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20, face
 
 
 
+# =============================================================================
+# PGP figure functions
+# =============================================================================
 def __watchdog_openPGP():
     """ Opens the PGPlot window """
     DeviceHandler.openDev()
@@ -245,12 +264,10 @@ def __watchdog_closePGP():
 
 
 
-def __watchdog_timeout_handler(signum, frame):
-    raise TimeoutError('Reduction timed out')
-
-
-
-def __watchdog_checkblacklist():
+# =============================================================================
+# blacklist functions
+# =============================================================================
+def __watchdog_check_blacklist():
     """Creates hidden watchdog directory and blacklist if non-existent"""
 
     # Create watchdog folder for blacklist and others
@@ -288,10 +305,10 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
     assert fe in ['LFA', 'HFA']
 
     # Create Blacklist if non-existent
-    __watchdog_checkblacklist()
+    __watchdog_check_blacklist()
 
     # Array-specific blacklist
-    blacklist = __watchdog_readblacklist(fe=fe)
+    blacklist = __watchdog_read_blacklist(fe=fe)
 
     if scan not in blacklist:
         with open('./.watchdog/watchdog_blacklist.csv', 'a') as f:
@@ -319,7 +336,7 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
 
 
 
-def __watchdog_readblacklist(fe='LFA', returnDict=False):
+def __watchdog_read_blacklist(fe='LFA', returnDict=False):
     """
     Reads blacklist from nominal file and directory to retrieve calibration
     reductions that have already failed in the past for the given frontend.
@@ -334,7 +351,7 @@ def __watchdog_readblacklist(fe='LFA', returnDict=False):
     fe = str.upper(fe)
 
     # Create Blacklist if non-existent
-    __watchdog_checkblacklist()
+    __watchdog_check_blacklist()
 
     # Read blacklist
     with open('./.watchdog/watchdog_blacklist.csv', 'r') as f:
@@ -367,6 +384,43 @@ def __watchdog_readblacklist(fe='LFA', returnDict=False):
 
 
 
+# =============================================================================
+# donelist functions
+# =============================================================================
+def __watchdog_check_donelist():
+    """Creates hidden watchdog directory and donelist if non-existent"""
+
+    # Create watchdog folder for donelist and others
+    if os.path.exists('./.watchdog')==False:
+        os.makedirs('./.watchdog')
+
+    # Create csv header
+    if not os.path.exists('./.watchdog/watchdog_donelist.csv'):
+        with open('./.watchdog/watchdog_donelist.csv', 'w') as f:
+            f.write('# List of telescope calibration scans that have already\n')
+            f.write('# been visualized to avoid reducing them again\n')
+            # Leave the following spacing untouched! Allows easy reading
+            # of donelist
+            f.write('# scan , fe , type           , timeout, error                    , errordescription\n')
+            f.close()
+
+
+
+def __watchdog_write_to_donelist(scan, fe):
+    """ TODO """
+    return
+
+
+
+def __watchdog_read_donelist(fe='LFA'):
+    """ TODO """
+    return []
+
+
+
+# =============================================================================
+# KID calibration evaluation functions
+# =============================================================================
 def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
     """ Auxiliary function for text generation """
     fD = reduceFsweep(scan, fe=fe, doReturn=True)
@@ -494,7 +548,7 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
 
     # initiate message
     #message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
-    message = 'Placeholder text'
+    message = '(TODO) placeholder text for WireScan'
     
     # initiate warnings
     messagewarnings = ''
@@ -539,7 +593,10 @@ def __watchdog_evaluate_calibration(scan, fe='LFA'):
 
 
 
-def __watchdog_readSciTargets(returnDict=False):
+# =============================================================================
+# External file reading functions
+# =============================================================================
+def __watchdog_read_scitargets(returnDict=False):
     """ Retrieves science targets from project catalog """
 
     # Check observation path exists
@@ -586,6 +643,217 @@ def __watchdog_readSciTargets(returnDict=False):
 
 
 
+def __watchdog_checkflux(source, fe='LFA'):
+    """ TODO Checks if a source has a tabulated flux for the selected frontend """
+    return True
+
+
+
+def __watchdog_findCalScans(fe='LFA', verbose=False):
+    """ 
+    Reads Obslogs and finds all calibration scans for chosen frontend
+
+    @param fe: frontend, LFA or HFA
+    @type fe: str
+    @param verbose: print scan selection list or not (default False)
+    @type verbose: bool
+    @return: 4-tuple: list of Fsweeps, WireScans, Pointings, Focus
+    """
+    fe = str.upper(fe)
+    assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
+
+    # Create Blacklist if non-existent
+    __watchdog_check_blacklist()
+
+    # Read science target scans
+    scitargets = __watchdog_read_scitargets()
+
+    # Read blacklist
+    blacklist = __watchdog_read_blacklist(fe=fe)
+
+    # Read already done list
+    donelist = __watchdog_read_donelist(fe=fe)
+
+    # no HFA-only mode, so:
+    FeBedict = {'LFA': 'AMKID870-AMKID870BE', 'HFA':'AMKID350-AMKID350BE'}
+    febe = FeBedict[fe]
+
+    scanlist = []
+    calscanlist = []
+    fsweep_list = []
+    wscan_list = []
+    pointing_list = []
+    pointing_dict = {}
+    focus_list = []
+    focus_dict = {}
+
+    messages = []
+    files = os.listdir('../obslogs')
+    c=0
+    for file in files:
+        fullfilename = '../obslogs/' + file
+        f = open(fullfilename,'r')
+        lines = f.readlines()
+        index = 0
+        start = False
+        keys = []
+        for index in range(len(lines)):
+            line = lines[index]
+            if line[0:4]=='<th>':
+                keys.append(line[4:-6])
+                index+=1
+            elif line[0:4]=='<tr>':
+                start=True
+                index+=1    
+            elif line[0:5]=='</tr>':
+                index+=1
+            else:
+                index+=1
+            if start:
+                message=''
+                scan=0 
+                for key in keys:
+                    line=lines[index]
+                    index+=1 
+                    if key == 'Scan':                               # 0
+                        scan_int = int(line[4:-6])
+                        scan = (line[4:-6].ljust(6) + ' | ')
+
+                    if key == 'Source':                             # 1 
+                        src = (line[4:-6].ljust(20) + ' | ')
+                        source = line[4:-6]
+
+                    if key == 'Scan type':                          # 2
+                        scantype = (line[4:-6].ljust(12) + ' | ')
+
+                    if key == 'Observ. mode':                       # 3
+                        mode = (line[4:-6].ljust(12) + ' | ')
+
+                    if key == 'Frontend-backend':                   # 4
+                        thisFeBe = line[4:-6]
+                        if FeBedict['HFA'] in thisFeBe:
+                            thisfe = ('LFA + HFA'.ljust(12) + ' | ')
+                        elif FeBedict['LFA'] in thisFeBe:
+                            thisfe = ('LFA'.ljust(12) + ' | ')
+                        else:
+                            thisfe = ('NOT AMKID!'.ljust(12) + ' | ')
+
+                    if key == 'Command':
+                        command = (line[4:-6].ljust(12) + ' | ')
+                        # only add first 12 characters
+                        command = command[:12] + ' | '              # 5
+
+                    if key == 'Scan duration':
+                        duration = (line[4:-6].ljust(8) + ' | ')    # 6
+
+                    if key == 'Scan status':
+                        status = (line[4:-6].ljust(12) + ' | ')     # 7
+
+                    if key == 'Comment':                            # last
+                        comment = (line[4:-6])[0:85]       
+                        message += scan + src + scantype + mode + thisfe +\
+                                   command + duration + status
+
+                start = False
+
+                # If it is a KID calibration
+                if (('calibrate(' in command) or ('beamscan(' in command))\
+                    and 'go(' not in command\
+                    and 'load(' not in command\
+                    and fe in thisfe\
+                    and 'OK' in status:
+
+                    # and is finished and not in blacklist, consider it
+                    if '-999' not in duration and scan_int not in blacklist:
+                        message += 'SCAN CONSIDERED'.ljust(15) + ' | '
+                        message += comment
+                        calscanlist.append(scan_int)
+                        if 'calibrate(' in command:
+                            fsweep_list.append(scan_int)
+                        if 'beamscan(' in command:
+                            wscan_list.append(scan_int)
+
+                    # if is finished but blacklisted, mention
+                    elif '-999' not in duration and scan_int in blacklist:
+                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
+                        message += comment
+
+                    # if ongoing, don't add
+                    else:
+                        message += 'SCAN ONGOING'.ljust(15) + ' | '
+                        message += comment
+
+                # If it is a TELESCOPE/FLUX calibration done in a non-science target
+                elif (('point(' in command) or ('focus(' in command))\
+                    and source not in scitargets\
+                    and 'go(' not in command\
+                    and 'load(' not in command\
+                    and fe in thisfe\
+                    and 'OK' in status:
+
+                    # and is finished and not in blacklist and not already reduced,
+                    # thenconsider it
+                    if '-999' not in duration and scan_int not in blacklist\
+                        and scan_int not in donelist:
+                        message += 'SCAN CONSIDERED'.ljust(15) + ' | '
+                        message += comment
+                        calscanlist.append(scan_int)
+                        if 'point(' in command:
+                            pointing_list.append(scan_int)
+                            hasflux = __watchdog_checkflux(source=source, fe=fe)
+                            pointing_dict[scan_int] = {'source':source,
+                                                       'hasflux':hasflux}
+                        if 'focus(' in command:
+                            focus_list.append(scan_int)
+                            focus_dict[scan_int] = {'source':source,
+                                                    'direction':scantype.split()[0][-1]}
+
+                    # if is finished but blacklisted, mention
+                    elif '-999' not in duration and scan_int in blacklist:
+                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
+                        message += comment
+
+                    # if is finished and already done, mention
+                    elif '-999' not in duration and scan_int in donelist:
+                        message += 'ALREADY DONE'.ljust(15) + ' | '
+                        message += comment
+
+                    # if ongoing, don't add
+                    else:
+                        message += 'SCAN ONGOING'.ljust(15) + ' | '
+                        message += comment
+
+                # not a calibration of any type
+                else:
+                    message += 'SCAN DISCARDED'.ljust(15) + ' | '
+                    message += comment
+
+                if len(keys) != 0:
+                    keys_toshow = keys
+                    c+=1
+                scanlist.append(scan_int)
+                messages.append(message)
+
+    scanarr = np.array(scanlist)
+    order = scanarr.argsort()
+    messages_sorted = [messages[i] for i in order]
+    if verbose:
+        for message in messages_sorted:
+            print(message)
+        print('============')
+        print('OBSLOG KEYS:')
+        print('============')
+        print(keys_toshow)
+
+    calscanlist.sort()
+    fsweep_list.sort()
+    wscan_list.sort()
+    pointing_list.sort()
+    focus_list.sort()
+    return fsweep_list, wscan_list, pointing_list, pointing_dict, focus_list, focus_dict
+
+
+
 def __watchdog_findCalScans_old(fe='LFA', verbose=False):
     """ 
     Reads Obslogs and finds all calibration scans for chosen frontend
@@ -600,10 +868,10 @@ def __watchdog_findCalScans_old(fe='LFA', verbose=False):
     assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
 
     # Create Blacklist if non-existent
-    __watchdog_checkblacklist()
+    __watchdog_check_blacklist()
 
     # Read blacklist
-    blacklist = __watchdog_readblacklist(fe=fe)
+    blacklist = __watchdog_read_blacklist(fe=fe)
 
     # no HFA-only mode, so:
     FeBedict = {'LFA': 'AMKID870-AMKID870BE', 'HFA':'AMKID350-AMKID350BE'}
@@ -734,207 +1002,12 @@ def __watchdog_findCalScans_old(fe='LFA', verbose=False):
     fsweep_list.sort()
     wscan_list.sort()
     return fsweep_list, wscan_list
-
-
-
-def __watchdog_findCalScans(fe='LFA', verbose=False):
-    """ 
-    Reads Obslogs and finds all calibration scans for chosen frontend
-
-    @param fe: frontend, LFA or HFA
-    @type fe: str
-    @param verbose: print scan selection list or not (default False)
-    @type verbose: bool
-    @return: 4-tuple: list of Fsweeps, WireScans, Pointings, Focus
-    """
-    fe = str.upper(fe)
-    assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
-
-    # Create Blacklist if non-existent
-    __watchdog_checkblacklist()
-
-    # Read SciTarget scans
-    scitargets = __watchdog_readSciTargets()
-
-    # Read blacklist
-    blacklist = __watchdog_readblacklist(fe=fe)
-
-    # Read already done list
-    alreadydone = []  # placeholder, fe specific
-
-    # no HFA-only mode, so:
-    FeBedict = {'LFA': 'AMKID870-AMKID870BE', 'HFA':'AMKID350-AMKID350BE'}
-    febe = FeBedict[fe]
-
-    scanlist = []
-    calscanlist = []
-    fsweep_list = []
-    wscan_list = []
-    pointing_list = []
-    focus_list = []
-
-    messages = []
-    files = os.listdir('../obslogs')
-    c=0
-    for file in files:
-        fullfilename = '../obslogs/' + file
-        f = open(fullfilename,'r')
-        lines = f.readlines()
-        index = 0
-        start = False
-        keys = []
-        for index in range(len(lines)):
-            line = lines[index]
-            if line[0:4]=='<th>':
-                keys.append(line[4:-6])
-                index+=1
-            elif line[0:4]=='<tr>':
-                start=True
-                index+=1    
-            elif line[0:5]=='</tr>':
-                index+=1
-            else:
-                index+=1
-            if start:
-                message=''
-                scan=0 
-                for key in keys:
-                    line=lines[index]
-                    index+=1 
-                    if key == 'Scan':                               # 0
-                        scan_int = int(line[4:-6])
-                        scan = (line[4:-6].ljust(6) + ' | ')
-
-                    if key == 'Source':                             # 1 
-                        src = (line[4:-6].ljust(20) + ' | ')
-                        source = line[4:-6]
-
-                    if key == 'Scan type':                          # 2
-                        scantype = (line[4:-6].ljust(12) + ' | ')
-
-                    if key == 'Observ. mode':                       # 3
-                        mode = (line[4:-6].ljust(12) + ' | ')
-
-                    if key == 'Frontend-backend':                   # 4
-                        thisFeBe = line[4:-6]
-                        if FeBedict['HFA'] in thisFeBe:
-                            thisfe = ('LFA + HFA'.ljust(12) + ' | ')
-                        elif FeBedict['LFA'] in thisFeBe:
-                            thisfe = ('LFA'.ljust(12) + ' | ')
-                        else:
-                            thisfe = ('NOT AMKID!'.ljust(12) + ' | ')
-
-                    if key == 'Command':
-                        command = (line[4:-6].ljust(12) + ' | ')
-                        # only add first 12 characters
-                        command = command[:12] + ' | '              # 5
-
-                    if key == 'Scan duration':
-                        duration = (line[4:-6].ljust(8) + ' | ')    # 6
-
-                    if key == 'Scan status':
-                        status = (line[4:-6].ljust(12) + ' | ')     # 7
-
-                    if key == 'Comment':                            # last
-                        comment = (line[4:-6])[0:85]       
-                        message += scan + src + scantype + mode + thisfe +\
-                                   command + duration + status
-
-                start = False
-
-                # If it is a KID calibration
-                if (('calibrate(' in command) or ('beamscan(' in command))\
-                    and 'go(' not in command\
-                    and 'load(' not in command\
-                    and fe in thisfe\
-                    and 'OK' in status:
-
-                    # and is finished and not in blacklist, consider it
-                    if '-999' not in duration and scan_int not in blacklist:
-                        message += 'SCAN CONSIDERED'.ljust(15) + ' | '
-                        message += comment
-                        calscanlist.append(scan_int)
-                        if 'calibrate(' in command:
-                            fsweep_list.append(scan_int)
-                        if 'beamscan(' in command:
-                            wscan_list.append(scan_int)
-
-                    # if is finished but blacklisted, mention
-                    elif '-999' not in duration and scan_int in blacklist:
-                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
-                        message += comment
-
-                    # if ongoing, don't add
-                    else:
-                        message += 'SCAN ONGOING'.ljust(15) + ' | '
-                        message += comment
-
-                # If it is a TELESCOPE/FLUX calibration done in a non-science target
-                elif (('point(' in command) or ('focus(' in command))\
-                    and source not in scitargets\
-                    and 'go(' not in command\
-                    and 'load(' not in command\
-                    and fe in thisfe\
-                    and 'OK' in status:
-
-                    # and is finished and not in blacklist and not already reduced,
-                    # thenconsider it
-                    if '-999' not in duration and scan_int not in blacklist\
-                        and scan_int not in alreadydone:
-                        message += 'SCAN CONSIDERED'.ljust(15) + ' | '
-                        message += comment
-                        calscanlist.append(scan_int)
-                        if 'point(' in command:
-                            pointing_list.append(scan_int)
-                        if 'focus(' in command:
-                            focus_list.append(scan_int)
-
-                    # if is finished but blacklisted, mention
-                    elif '-999' not in duration and scan_int in blacklist:
-                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
-                        message += comment
-
-                    # if is finished and already done, mention
-                    elif '-999' not in duration and scan_int in alreadydone:
-                        message += 'ALREADY DONE'.ljust(15) + ' | '
-                        message += comment
-
-                    # if ongoing, don't add
-                    else:
-                        message += 'SCAN ONGOING'.ljust(15) + ' | '
-                        message += comment
-
-                # not a calibration of any type
-                else:
-                    message += 'SCAN DISCARDED'.ljust(15) + ' | '
-                    message += comment
-
-                if len(keys) != 0:
-                    keys_toshow = keys
-                    c+=1
-                scanlist.append(scan_int)
-                messages.append(message)
-
-    scanarr = np.array(scanlist)
-    order = scanarr.argsort()
-    messages_sorted = [messages[i] for i in order]
-    if verbose:
-        for message in messages_sorted:
-            print(message)
-        print('============')
-        print('OBSLOG KEYS:')
-        print('============')
-        print(keys_toshow)
-
-    calscanlist.sort()
-    fsweep_list.sort()
-    wscan_list.sort()
-    pointing_list.sort()
-    focus_list.sort()
-    return fsweep_list, wscan_list, pointing_list, focus_list
     
 
 
+# =============================================================================
+# List/Dictionary-reducing functions
+# =============================================================================
 def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doPlot=True, fig=None):
     import signal as temp
     fe = str.upper(fe)
@@ -1190,6 +1263,9 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
 
 
+# =============================================================================
+# Function that actually runs watchdog
+# =============================================================================
 def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstloop=True):
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
@@ -1219,7 +1295,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
                 pass
 
     # check blacklist
-    __watchdog_checkblacklist()
+    __watchdog_check_blacklist()
 
     global __watchdog_MPL_figure
     fe = str.upper(fe)
@@ -1239,7 +1315,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
         # print logo
         __watchdog_printlogo()
         info('Watchdog in single-run mode for %s.'%fe)
-        fsweep_list, wscan_list, pointing_list, focus_list = __watchdog_findCalScans(fe=fe)
+        fsweep_list, wscan_list, pointing_list, pointing_dict, focus_list, focus_dict = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
 
@@ -1247,7 +1323,7 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
         # print logo
         __watchdog_printlogo()
         info('Watchdog in loop mode for %s, CTRL+C to exit!'%fe)
-        fsweep_list, wscan_list, pointing_list, focus_list = __watchdog_findCalScans(fe=fe)
+        fsweep_list, wscan_list, pointing_list, pointing_dict, focus_list, focus_dict = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         info('Checking back in 5 seconds...')
