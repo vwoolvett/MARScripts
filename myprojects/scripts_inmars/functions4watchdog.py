@@ -631,7 +631,8 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             if reductionexists==False:
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
+                    mytext  = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
+                    mytext += '\n\nTimeout in %i seconds, be patient...'%timeout
                     __watchdog_figure_flash(fig=fig, textstr=mytext)
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
@@ -647,7 +648,8 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             elif reductionexists==True and overwrite==True:
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
+                    mytext  = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
+                    mytext += '\n\nTimeout in %i seconds, be patient...'%timeout
                     __watchdog_figure_flash(fig=fig, textstr=mytext)
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
@@ -685,7 +687,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
                 textstr = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
                 exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
                 textstr += '\n\nException was: \n%s'%exceptstr
-                textstr += '\nat a timeout of %i s'%timeout
+                textstr += '\nAt a timeout of %i s'%timeout
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
         
         except Exception as e:
@@ -735,7 +737,8 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             if reductionexists==False:
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    mytext = 'Now processing WireScan %s (%s)!'%(wscan, fe)
+                    mytext  = 'Now processing WireScan %s (%s)!'%(wscan, fe)
+                    mytext += '\n\nTimeout in %i seconds, be patient...'%timeout
                     __watchdog_figure_flash(fig=fig, textstr=mytext)
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
@@ -754,6 +757,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             if reductionexists==True and overwrite==True:
                 if doPlot and fig is not None:
                     mytext = 'Now processing WireScan %s (%s)!'%(wscan, fe)
+                    mytext += '\n\nTimeout in %i seconds, be patient...'%timeout
                     __watchdog_figure_flash(fig=fig, textstr=mytext)
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
@@ -795,7 +799,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 textstr = 'Reduction of WireScanner %i (%s) failed!'%(wscan, fe)
                 exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
                 textstr += '\n\nException was: \n%s'%exceptstr
-                textstr += '\nat a timeout of %i s'%timeout
+                textstr += '\nAt a timeout of %i s'%timeout
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
 
         except Exception as e:
