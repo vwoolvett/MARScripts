@@ -802,7 +802,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
             # does not exist
             if reductionexists==False:
-                __watchdog_announce(starttext, skip='above')
+                __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, textstr=starttext)
@@ -822,7 +822,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
             # exists but overwrite
             if reductionexists==True and overwrite==True:
-                __watchdog_announce(starttext, skip='above')
+                __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, textstr=starttext)
