@@ -45,7 +45,7 @@ def __watchdog_printlogo():
 def __watchdog_announce(text, delimiter='=', skip=None):
 
     mylines = text.split('\n')
-    mylines = [line for line in mylines if line !='']
+    #mylines = [line for line in mylines if line !='']
     lengths = [len(line) for line in mylines]
     longest = max(lengths)
 
