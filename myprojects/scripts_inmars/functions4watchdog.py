@@ -777,6 +777,9 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
 
+    # Close preexisting figures, each watchdog function call has its own
+    plt.close()
+
     # Check current directory is a "Reduction" directory, otherwise ask if continue
     if firstloop==True:
         cwd = os.getcwd()
