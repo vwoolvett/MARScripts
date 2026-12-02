@@ -440,12 +440,14 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             # does not exist
             if reductionexists==False:
                 if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
                     mytext = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext)
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe, doReturn=True)
                 if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
                     mytext  = 'Reduction of Fsweep %s (%s) successful!\n'%(fsweep, fe)
                     mytext += '\n'
                     mytext += 'Statistics (to be implemented):'
@@ -455,12 +457,14 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             # exists but overwrite
             elif reductionexists==True and overwrite==True:
                 if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
                     mytext = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext)
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise AssertionError
                 reduceFsweep(fsweep, fe=fe, doReturn=True, overwrite=True)
                 if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
                     mytext  = 'Reduction of Fsweep %s (%s) successful!\n'%(fsweep, fe)
                     mytext += '\n'
                     mytext += 'Statistics (to be implemented):'
@@ -480,6 +484,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             temp.alarm(0)
             __watchdog_write_to_blacklist(fsweep,fe,'Fsweep','NotFsweep',0)
             if doPlot and fig is not None:
+                __watchdog_figure_ensure()
                 textstr = 'Reduction of Fsweep %i (%s) failed:\nNotFsweep'%(fsweep, fe)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
         
@@ -487,6 +492,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             temp.alarm(0)
             __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,timeout)
             if doPlot and fig is not None:
+                __watchdog_figure_ensure()
                 textstr = 'Reduction of Fsweep %i (%s) failed:\n%s'%(fsweep, fe, type(e).__name__)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
         
@@ -500,6 +506,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             else:
                 __watchdog_write_to_blacklist(fsweep,fe,'Fsweep',e,0)
                 if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
                     textstr = 'Reduction of Fsweep %i (%s) failed:\n%s'%(fsweep, fe, type(e).__name__)
                     __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
         
@@ -533,16 +540,18 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             # does not exist
             if reductionexists==False:
                 if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
                     mytext = 'Now processing WireScan %s (%s)!'%(wscan, fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext)
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, doPlot=False, fig=fig)
                 if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
                     mytext = 'Reduction of WireScan %s (%s) successful!'%(wscan, fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
-                reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
-                if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
+                    reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
 
             # exists but overwrite
@@ -554,10 +563,11 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                     raise AssertionError
                 reduceWireScan(wscan, fe=fe, overwrite=True, doPlot=False, fig=fig)
                 if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
                     mytext = 'Reduction of WireScan %s (%s) successful!'%(wscan, fe)
                     __watchdog_figure_flash(fig=fig, textstr=mytext, flashcolor='green')
-                reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
-                if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
+                    reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
                     __watchdog_figure_update(fig=fig, pausetime=10)
 
             # exists and not overwrite
@@ -573,6 +583,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             temp.alarm(0)
             __watchdog_write_to_blacklist(wscan,fe,'WireScanner','NotWireScan',0)
             if doPlot and fig is not None:
+                __watchdog_figure_ensure()
                 textstr = 'Reduction of WireScanner %i (%s) failed:\nNotWireScan'%(wscan, fe)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
 
@@ -580,6 +591,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             temp.alarm(0)
             __watchdog_write_to_blacklist(wscan,fe,'WireScanner',e,timeout)
             if doPlot and fig is not None:
+                __watchdog_figure_ensure()
                 textstr = 'Reduction of WireScanner %i (%s) failed:\n%s'%(wscan, fe, type(e).__name__)
                 __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
 
@@ -593,6 +605,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             else:
                 __watchdog_write_to_blacklist(wscan,fe,'WireScanner',e,0)
                 if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
                     textstr = 'Reduction of WireScanner %i (%s) failed:\n%s'%(wscan, fe, type(e).__name__)
                     __watchdog_figure_flash(fig=fig, textstr=textstr, flashcolor='red')
 
