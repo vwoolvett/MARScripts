@@ -874,9 +874,6 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
         finally:
             temp.alarm(0)
 
-        # Separation print
-        print('\n\n\n')
-
     if already_reduced==total:
         info('No new WireScans to reduce.')
 
