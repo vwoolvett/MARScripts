@@ -1454,7 +1454,9 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
             else:
                 redpnt(pointing, fe=fe, doPlot=doPlot)
             temp.alarm(0)
+            print('BEFORE')
             resulttext, resultcolor = __watchdog_evaluate_calibration(pointing, fe=fe, isPointing=True)
+            print('AFTER')
             __watchdog_announce(resulttext)
             __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
             if doPlot and fig is not None:
