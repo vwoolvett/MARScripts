@@ -346,7 +346,7 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
     @type scan: int
     @param fe: frontend
     @type fe: str
-    @param caltype: type of calibration; Fsweep, WireScan, Pointing (UNDER DEV), Focus (UNDER DEV)
+    @param caltype: type of calibration; Fsweep, WireScan, Pointing, Focus
     @type caltype: str
     @param error: error or exception raised during reduction. Can be just a string.
     @type error: Exception/error or str
@@ -801,7 +801,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
     @type fe: str
     @param verbose: print scan selection list or not (default False)
     @type verbose: bool
-    @return: 4-tuple: list of Fsweeps, WireScans, Pointings, Focus
+    @return: 6-tuple: list of Fsweeps, WireScans, Pointings, Pointing-dictionary, Focus, Focus-dictionary
     """
     fe = str.upper(fe)
     assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
@@ -1606,7 +1606,7 @@ def __reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=Tru
             temp.alarm(0)
 
     if already_reduced==total:
-        info('No new Pointings to reduce.')
+        info('No new Foci to reduce.')
 
 
 
