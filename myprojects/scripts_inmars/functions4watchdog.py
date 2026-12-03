@@ -1157,7 +1157,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
     fe = str.upper(fe)
 
     # info print
-    info('Processing Fsweeps (%s)'%fe)
+    #info('Processing Fsweeps (%s)'%fe)
 
     # track reductions
     total = len(fsweep_list)
@@ -1287,7 +1287,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
     fe = str.upper(fe)
 
     # info print
-    info('Processing WireScans (%s)'%fe)
+    #info('Processing WireScans (%s)'%fe)
 
     # track reductions
     total = len(wscan_list)
@@ -1423,7 +1423,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
     fe = str.upper(fe)
 
     # info print
-    info('Processing Pointings (%s)'%fe)
+    #info('Processing Pointings (%s)'%fe)
 
     # track reductions
     total = len(pointing_list)
@@ -1521,7 +1521,7 @@ def __reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=Tru
     fe = str.upper(fe)
 
     # info print
-    info('Processing Foci (%s)'%fe)
+    #info('Processing Foci (%s)'%fe)
 
     # track reductions
     total = len(focus_list)
