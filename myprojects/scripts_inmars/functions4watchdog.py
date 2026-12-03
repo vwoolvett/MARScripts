@@ -629,7 +629,55 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
 
 
 
-def __watchdog_evaluate_calibration(scan, fe='LFA'):
+def __watchdog_evaluate_Pointing(scan, fe='LFA', warningcolor='yellow'):
+    """ Auxiliary function for text generation """
+
+    # initiate message
+    #message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
+    message = '(TODO) placeholder text for Pointing'
+    
+    # initiate warnings
+    messagewarnings = ''
+
+    # CALCULATIONS HERE
+
+    status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
+    resultcolor = 'green' if status=='successful' else warningcolor
+    myheader = 'Reduction of Pointing %s (%s) %s!'%(scan, fe, status)
+    message = myheader + '\n\n' + message
+
+    if len(messagewarnings)>0:
+            message += '\n' + messagewarnings
+    
+    return message, resultcolor
+
+
+
+def __watchdog_evaluate_Focus(scan, fe='LFA', warningcolor='yellow'):
+    """ Auxiliary function for text generation """
+
+    # initiate message
+    #message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
+    message = '(TODO) placeholder text for Focus'
+    
+    # initiate warnings
+    messagewarnings = ''
+
+    # CALCULATIONS HERE
+
+    status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
+    resultcolor = 'green' if status=='successful' else warningcolor
+    myheader = 'Reduction of Focus %s (%s) %s!'%(scan, fe, status)
+    message = myheader + '\n\n' + message
+
+    if len(messagewarnings)>0:
+            message += '\n' + messagewarnings
+    
+    return message, resultcolor
+
+
+
+def __watchdog_evaluate_calibration(scan, fe='LFA', isPointing=False):
     """ Generates text for figure update """
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
@@ -641,17 +689,23 @@ def __watchdog_evaluate_calibration(scan, fe='LFA'):
     # determine if it is Fsweep or Wirescanner
     iskidcal = True if (Fsweep_exists or Wscan_exists) else False
 
+    # Fsweep
     if iskidcal and Fsweep_exists:
         text, color = __watchdog_evaluate_Fsweep(scan, fe=fe)
         return text, color
-    
+
+    # WireScan
     if iskidcal and Wscan_exists:
         text, color = __watchdog_evaluate_WireScan(scan, fe=fe)
         return text, color
-    
-    if iskidcal==False:
-        print('REDUCTION OUTPUT ONLY AVAILABLE FOR FSWEEPS AND WIRESCANS')
-        return '', 'black'
+
+    # Pointing
+    if iskidcal==False and isPointing==True:
+        text, color = __watchdog_evaluate_Pointing(scan, fe=fe)
+
+    # Focus
+    if iskidcal==False and isPointing==False:
+        text, color = __watchdog_evaluate_Focus(scan, fe=fe)
 
 
 
@@ -1311,6 +1365,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
             errorstr += '\n\nException was: \nNotWireScan: scan does not exist or is not a WireScan'
             errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(wscan, fe)
+            __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(wscan,fe,'WireScan','NotWireScan',0)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
@@ -1325,6 +1380,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             errorstr += '\n\nException was: \n%s'%exceptstr
             errorstr += '\nAt a timeout of %i s'%timeout
             errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(wscan, fe)
+            __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(wscan,fe,'WireScan',e,timeout)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
@@ -1344,6 +1400,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
                 exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
                 errorstr += '\n\nException was: \n%s'%exceptstr
                 errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(wscan, fe)
+                __watchdog_announce(errorstr)
                 __watchdog_write_to_blacklist(wscan,fe,'WireScan',e,0)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
@@ -1397,9 +1454,14 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
             else:
                 redpnt(pointing, fe=fe, doPlot=doPlot)
             temp.alarm(0)
-
-            # Success! write to donelist and move on
+            resulttext, resultcolor = __watchdog_evaluate_calibration(pointing, fe=fe, isPointing=True)
+            __watchdog_announce(resulttext)
             __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
+            if doPlot and fig is not None:
+                __watchdog_figure_ensure()
+                __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
+                __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
+
 
             # scan blankspace
             print('\n\n\n')
@@ -1416,6 +1478,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
             errorstr += '\n\nException was: \n%s'%exceptstr
             errorstr += '\nAt a timeout of %i s'%timeout
             errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(pointing, fe)
+            __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(pointing,fe,'Pointing',e,timeout)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
@@ -1430,6 +1493,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
             exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
             errorstr += '\n\nException was: \n%s'%exceptstr
             errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(pointing, fe)
+            __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(pointing,fe,'Pointing',e,0)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
@@ -1442,6 +1506,12 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
 
     if already_reduced==total:
         info('No new Pointings to reduce.')
+
+
+
+def __reduce_Focus_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None):
+    """ TODO """
+    return
 
 
 
