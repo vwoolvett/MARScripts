@@ -1589,7 +1589,7 @@ def __watchdog_run(fe='LFA', mode='loop', doTelCals=False, doPlot=True, timeout=
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         if doTelCals==True:
             __reduce_Pointing_list(pointing_list, pointing_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure,
-                                   skipall=skipall))
+                                   skipall=skipall)
         info('Checking back in 5 seconds...')
         time_0 = time.time()
         print('')
