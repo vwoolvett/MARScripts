@@ -1451,7 +1451,6 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
             # Working skipall
             if skipall:
                 __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
-                next
 
             # Normal reduction
             else:
