@@ -1320,7 +1320,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
                       'Lacks tabulated flux: using redpnt()'
         try:
             temp.alarm(timeout)
-            starttext  = 'Now processing Pointing %s (%s, %)!'%(pointing, fe)
+            starttext  = 'Now processing Pointing %s (%s)!'%(pointing, fe)
             starttext += hasfluxtext
             starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
 
