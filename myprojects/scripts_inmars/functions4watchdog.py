@@ -252,16 +252,20 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20, face
 # =============================================================================
 # PGP figure functions
 # =============================================================================
-def __watchdog_openPGP():
-    """ Opens the PGPlot window """
-    DeviceHandler.openDev()
-
-
-
 def __watchdog_closePGP():
-    """ Closes the PGPlot window """
-    DeviceHandler.closeDev()
+    """ Closes all PGPlot windows, if any """
+    if len(DeviceHandler.DevList)>0:
+        DeviceHandler.closeDev('all')
 
+def __watchdog_openPGP():
+    """ Opens a PGPlot window in device 1, or selects it if available"""
+    if len(DeviceHandler.DevList)==0:
+        DeviceHandler.openDev()
+    elif len(DeviceHandler.DevList)>1:
+        __watchdog_closePGP()
+    else:
+        DeviceHandler.selectDev(1)
+    
 
 
 # =============================================================================
@@ -1057,6 +1061,8 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
 
             # does not exist
             if reductionexists==False:
+                # close PGP if opened by Pointing/Focus
+                __watchdog_closePGP()
                 __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
@@ -1077,6 +1083,8 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
 
             # exists but overwrite
             elif reductionexists==True and overwrite==True:
+                # close PGP if opened by Pointing/Focus
+                __watchdog_closePGP()
                 __watchdog_announce(starttext, skip='above')
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
@@ -1183,6 +1191,8 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
             # does not exist
             if reductionexists==False:
+                # close PGP if opened by Pointing/Focus
+                __watchdog_closePGP()
                 __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
@@ -1206,6 +1216,8 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
             # exists but overwrite
             if reductionexists==True and overwrite==True:
+                # close PGP if opened by Pointing/Focus
+                __watchdog_closePGP()
                 __watchdog_announce(starttext)
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
@@ -1312,8 +1324,13 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
             starttext += hasfluxtext
             starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
 
-            # there's no calfile or overwriting here
+            # there's no calfile or overwriting here, just announce.
+            # Telescope calibrations already seen are not in pointing_list
             __watchdog_announce(starttext)
+
+            # Open PGP if closed by Fsweep/WireScan
+            __watchdog_openPGP()
+
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
                 __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
