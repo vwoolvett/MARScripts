@@ -696,17 +696,17 @@ def __watchdog_evaluate_calibration(scan, fe='LFA', isPointing=False):
 
     # WireScan
     if iskidcal and Wscan_exists:
-        text, color = __watchdog_evaluate_WireScan(scan, fe=fe)  # TODO
+        text, color = __watchdog_evaluate_WireScan(scan, fe=fe)
         return text, color
 
     # Pointing
     if iskidcal==False and isPointing==True:
-        text, color = __watchdog_evaluate_Pointing(scan, fe=fe)  # TODO
+        text, color = __watchdog_evaluate_Pointing(scan, fe=fe)
         return text, color
 
     # Focus
     if iskidcal==False and isPointing==False:
-        text, color = __watchdog_evaluate_Focus(scan, fe=fe)  # TODO
+        text, color = __watchdog_evaluate_Focus(scan, fe=fe)
         return text, color
 
 
