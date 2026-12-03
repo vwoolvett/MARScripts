@@ -1448,26 +1448,28 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
             # Open PGP if closed by Fsweep/WireScan
             __watchdog_openPGP()
 
+            # Working skipall
             if skipall:
                 __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
                 next
 
-            if doPlot and fig is not None:
-                __watchdog_figure_ensure()
-                __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
-            if hasflux:
-                redcal(pointing, fe=fe, doPlot=doPlot)
+            # Normal reduction
             else:
-                redpnt(pointing, fe=fe, doPlot=doPlot)
-            temp.alarm(0)
-            resulttext, resultcolor = __watchdog_evaluate_calibration(pointing, fe=fe, isPointing=True)
-            __watchdog_announce(resulttext)
-            __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
-            if doPlot and fig is not None:
-                __watchdog_figure_ensure()
-                __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
-                __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
-
+                if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
+                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+                if hasflux:
+                    redcal(pointing, fe=fe, doPlot=doPlot)
+                else:
+                    redpnt(pointing, fe=fe, doPlot=doPlot)
+                temp.alarm(0)
+                resulttext, resultcolor = __watchdog_evaluate_calibration(pointing, fe=fe, isPointing=True)
+                __watchdog_announce(resulttext)
+                __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
+                if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
+                    __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
 
             # scan blankspace
             print('\n\n\n')
