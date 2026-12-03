@@ -1695,12 +1695,11 @@ def __watchdog_run_old(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeo
 
 
 
-def watchdog(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
+def watchdog(mode='LFA', loop=True, doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
     global __watchdog_MPL_figure
-    fe = str.upper(fe)
-    assert fe in ['LFA', 'DUAL'], 'fe must be LFA or DUAL'
-    fe_mode = 'LFA' if fe=='LFA' else 'LFA + HFA'
-    assert mode in ['single', 'loop'], 'mode must be single or loop'
+    assert mode in ['LFA', 'DUAL'], 'mode must be LFA or DUAL'
+    mode_toprint = 'LFA' if mode=='LFA' else 'LFA + HFA'
+    assert loop in [True, False], 'loop must be True or False'
     assert type(timeout) in [int, float] or timeout == 'default', 'timeout must be an integer, float, or "default"'
     timeout = int(timeout) if timeout!='default' else timeout
     if timeout!='default':
@@ -1752,16 +1751,16 @@ def watchdog(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='defaul
     __watchdog_printlogo()
 
     # Initial info print
-    if mode=='single':
-        info('Watchdog in single-run mode for %s.'%fe_mode)
+    if loop==False:
+        info('Watchdog in single-run mode for %s.'%mode_toprint)
     else:
-        info('Watchdog in loop mode for %s, CTRL+C to exit!'%fe_mode)
+        info('Watchdog in loop mode for %s, CTRL+C to exit!'%mode_toprint)
 
     # define LFA lists/dicts
     fsL_LFA, wsL_LFA, pL_LFA, pD_LFA, fL_LFA, fD_LFA = __watchdog_findCalScans(fe='LFA')
 
-    # if fe_mode == 'LFA', reduce Fsweeps and WireScans for LFA, and Pointings and Foci for LFA
-    if fe_mode == 'LFA':
+    # if mode == 'LFA', reduce Fsweeps and WireScans for LFA, and Pointings and Foci for LFA
+    if mode == 'LFA':
         __reduce_Fsweep_list(fsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
         if doTelCals==True:
@@ -1770,8 +1769,8 @@ def watchdog(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='defaul
             __reduce_Focus_list(fL_LFA, fD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
                                 skipall=skipall)
 
-    # if fe_mode == 'LFA + HFA', reduce Fsweeps and WireScans for both LFA and HFA (but first HFA), but only reduce Pointings and Foci for HFA
-    elif fe_mode == 'LFA + HFA':
+    # if mode == 'LFA + HFA', reduce Fsweeps and WireScans for both LFA and HFA (but first HFA), but only reduce Pointings and Foci for HFA
+    elif mode == 'LFA + HFA':
         # define HFA lists/dicts
         fsL_HFA, wsL_HFA, pL_HFA, pD_HFA, fL_HFA, fD_HFA = __watchdog_findCalScans(fe='HFA')
         __reduce_Fsweep_list(fsL_HFA, fe='HFA', timeout=hfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
@@ -1784,12 +1783,12 @@ def watchdog(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='defaul
             __reduce_Focus_list(fL_HFA, fD_HFA, fe='HFA', timeout=hfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
                                 skipall=skipall)
 
-    # single-run mode: reduce all calibrations in the list once, then exit
-    if mode=='single':
+    # single-run: reduce all calibrations in the list once, then exit
+    if loop==False:
         info('All calibrations in the list have been reduced once, exiting Watchdog.')
         return
 
-    if mode=='loop':
+    if loop==True:
         info('Checking back in 5 seconds...')
         time_0 = time.time()
         print('')
@@ -1798,4 +1797,4 @@ def watchdog(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='defaul
         while True:
             time_current = time.time()
             if time_current - time_0 > 5:  # at least 5 seconds
-                watchdog(fe=fe, mode='loop', doPlot=doPlot, timeout=timeout, firstloop=firstloop, skipall=skipall)
+                watchdog(mode=mode, loop=True, doPlot=doPlot, timeout=timeout, firstloop=firstloop, skipall=skipall)
