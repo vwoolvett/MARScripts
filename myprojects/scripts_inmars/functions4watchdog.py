@@ -1697,7 +1697,9 @@ def __watchdog_run_old(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeo
 
 def watchdog(mode='LFA', loop=True, doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
     global __watchdog_MPL_figure
-    assert mode in ['LFA', 'DUAL'], 'mode must be LFA or DUAL'
+    assert type(mode) == str, "mode must be a string"
+    mode = str.upper(mode)
+    assert mode in ['LFA', 'DUAL'], "mode must be 'LFA' or 'DUAL'"
     mode_toprint = 'LFA' if mode=='LFA' else 'LFA + HFA'
     assert loop in [True, False], 'loop must be True or False'
     assert type(timeout) in [int, float] or timeout == 'default', 'timeout must be an integer, float, or "default"'
@@ -1769,8 +1771,8 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, doPlot=True, timeout='defaul
             __reduce_Focus_list(fL_LFA, fD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
                                 skipall=skipall)
 
-    # if mode == 'LFA + HFA', reduce Fsweeps and WireScans for both LFA and HFA (but first HFA), but only reduce Pointings and Foci for HFA
-    elif mode == 'LFA + HFA':
+    # if mode == 'DUAL', reduce Fsweeps and WireScans for both LFA and HFA (but first HFA), but only reduce Pointings and Foci for HFA
+    elif mode == 'DUAL':
         # define HFA lists/dicts
         fsL_HFA, wsL_HFA, pL_HFA, pD_HFA, fL_HFA, fD_HFA = __watchdog_findCalScans(fe='HFA')
         __reduce_Fsweep_list(fsL_HFA, fe='HFA', timeout=hfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
