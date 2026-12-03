@@ -290,6 +290,54 @@ def __watchdog_check_blacklist():
 
 
 
+def __watchdog_read_blacklist(fe='LFA', returnDict=False):
+    """
+    Reads blacklist from nominal file and directory to retrieve calibration
+    reductions that have already failed in the past for the given frontend.
+    Can return a dictionary with all information if param returnDict==True.
+
+    @param fe: frontend
+    @type fe: str
+    @param returnDict: return dictionary with full blacklist info or not
+    @param returnDict: bool
+    @return: list (returnDict==False) or dictionary (returnDict==True)
+    """
+    fe = str.upper(fe)
+
+    # Create Blacklist if non-existent
+    __watchdog_check_blacklist()
+
+    # Read blacklist
+    with open('./.watchdog/watchdog_blacklist.csv', 'r') as f:
+        blacklistdict = {}
+        lines = f.readlines()
+        for line in lines:
+            if line[0] != '#' and str.upper(line.split(',')[1].split()[0])==fe:
+                calscan = int(line.split(',')[0])
+                calscanfe = line.split(',')[1]
+                calscantype = line.split(',')[2]
+                timeout = line.split(',')[3]
+                error = line.split(',')[4]
+                errordesc = line.split(',')[5]  # might have commas but is last CSV value
+
+                blacklistdict[calscan] = {'scan':calscan,
+                                          'fe':calscanfe,
+                                          'type':calscantype,
+                                          'timeout':timeout,
+                                          'error':error,
+                                          'errordescription':errordesc
+                                          }
+
+    if returnDict:
+        return blacklistdict
+
+    else:
+        blacklist = [blacklisted for blacklisted in blacklistdict.keys()]
+        blacklist.sort()
+        return blacklist
+
+
+
 def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
     """
     Writes scan with all required info into blacklist
@@ -340,53 +388,6 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
 
 
 
-def __watchdog_read_blacklist(fe='LFA', returnDict=False):
-    """
-    Reads blacklist from nominal file and directory to retrieve calibration
-    reductions that have already failed in the past for the given frontend.
-    Can return a dictionary with all information if param returnDict==True.
-
-    @param fe: frontend
-    @type fe: str
-    @param returnDict: return dictionary with full blacklist info or not
-    @param returnDict: bool
-    @return: list (returnDict==False) or dictionary (returnDict==True)
-    """
-    fe = str.upper(fe)
-
-    # Create Blacklist if non-existent
-    __watchdog_check_blacklist()
-
-    # Read blacklist
-    with open('./.watchdog/watchdog_blacklist.csv', 'r') as f:
-        blacklistdict = {}
-        lines = f.readlines()
-        for line in lines:
-            if line[0] != '#' and str.upper(line.split(',')[1].split()[0])==fe:
-                calscan = int(line.split(',')[0])
-                calscanfe = line.split(',')[1]
-                calscantype = line.split(',')[2]
-                timeout = line.split(',')[3]
-                error = line.split(',')[4]
-                errordesc = line.split(',')[5]  # might have commas but is last CSV value
-
-                blacklistdict[calscan] = {'scan':calscan,
-                                          'fe':calscanfe,
-                                          'type':calscantype,
-                                          'timeout':timeout,
-                                          'error':error,
-                                          'errordescription':errordesc
-                                          }
-
-    if returnDict:
-        return blacklistdict
-
-    else:
-        blacklist = [blacklisted for blacklisted in blacklistdict.keys()]
-        blacklist.sort()
-        return blacklist
-
-
 
 # =============================================================================
 # donelist functions
@@ -405,20 +406,77 @@ def __watchdog_check_donelist():
             f.write('# been visualized to avoid reducing them again\n')
             # Leave the following spacing untouched! Allows easy reading
             # of donelist
-            f.write('# scan , fe , type           , timeout, error                    , errordescription\n')
+            f.write('# scan , fe , type\n')
             f.close()
 
 
 
-def __watchdog_write_to_donelist(scan, fe):
-    """ TODO """
-    return
+def __watchdog_read_donelist(fe='LFA', returnDict=False):
+    """
+    Reads donelist from nominal file and directory to retrieve calibration
+    reductions that have already been seen in the past for the given frontend.
+    Can return a dictionary with all information if param returnDict==True.
+
+    @param fe: frontend
+    @type fe: str
+    @param returnDict: return dictionary with full blacklist info or not
+    @param returnDict: bool
+    @return: list (returnDict==False) or dictionary (returnDict==True)
+    """
+    fe = str.upper(fe)
+
+    # Create donelist if non-existent
+    __watchdog_check_donelist()
+
+    # Read donelist
+    with open('./.watchdog/watchdog_donelist.csv', 'r') as f:
+        donelistdict = {}
+        lines = f.readlines()
+        for line in lines:
+            if line[0] != '#' and str.upper(line.split(',')[1].split()[0])==fe:
+                calscan = int(line.split(',')[0])
+                calscanfe = line.split(',')[1]
+                calscantype = line.split(',')[2]
+
+                donelistdict[calscan] = {'scan':calscan,
+                                          'fe':calscanfe,
+                                          'type':calscantype
+                                          }
+
+    if returnDict:
+        return donelistdict
+
+    else:
+        donelist = [done for done in donelistdict.keys()]
+        donelist.sort()
+        return donelist
 
 
 
-def __watchdog_read_donelist(fe='LFA'):
-    """ TODO """
-    return []
+def __watchdog_write_to_donelist(scan, fe, caltype):
+    """
+    Writes scan with all required info into donelist
+
+    @param scan: scan number to write
+    @type scan: int
+    @param fe: frontend
+    @type fe: str
+    @param caltype: type of calibration; Fsweep, WireScan, Pointing, Focus
+    @type caltype: str
+    """
+    fe = str.upper(fe)
+    assert fe in ['LFA', 'HFA']
+
+    # Create donelist if non-existent
+    __watchdog_check_donelist()
+
+    # Array-specific donelist
+    donelist = __watchdog_read_donelist(fe=fe)
+
+    if scan not in donelist:
+        with open('./.watchdog/watchdog_donelist.csv', 'a') as f:
+            f.write("  %s, %s, %s\n"%(scan, fe, caltype))
+            f.close()
 
 
 
@@ -1340,15 +1398,8 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
                 redpnt(pointing, fe=fe, doPlot=doPlot)
             temp.alarm(0)
 
-            #resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
-            #__watchdog_announce(resulttext)
-            #if doPlot and fig is not None:
-            #    __watchdog_figure_ensure()
-            #    __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
-            #    __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
-            #    __watchdog_figure_ensure()
-            #    reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
-            #    __watchdog_figure_update(fig=fig, pausetime=10)
+            # Success! write to donelist and move on
+            __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
 
             # scan blankspace
             print('\n\n\n')
