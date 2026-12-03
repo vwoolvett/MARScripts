@@ -1458,9 +1458,9 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
                 if hasflux:
-                    redcal(pointing, fe=fe, doPlot=doPlot)
+                    redcal(pointing, fe=fe)
                 else:
-                    redpnt(pointing, fe=fe, doPlot=doPlot)
+                    redpnt(pointing, fe=fe)
                 temp.alarm(0)
                 resulttext, resultcolor = __watchdog_evaluate_calibration(pointing, fe=fe, isPointing=True)
                 __watchdog_announce(resulttext)
@@ -1554,7 +1554,7 @@ def __reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=Tru
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
-                redmfoc(focus, fe=fe, doPlot=doPlot)
+                redmfoc(focus, fe=fe)
                 temp.alarm(0)
                 resulttext, resultcolor = __watchdog_evaluate_calibration(focus, fe=fe, isPointing=False)
                 __watchdog_announce(resulttext)
