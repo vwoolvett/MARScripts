@@ -1303,9 +1303,13 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
     # Iterate over wscan list
     for pointing in pointing_list:
         temp.signal(temp.SIGALRM, __watchdog_timeout_handler)
+        hasflux = pointing_dict[pointing]['hasflux']
+        hasfluxtext = '\n\nHas tabulated flux: using redcal()' if hasflux else \
+                      'Lacks tabulated flux: using redpnt()'
         try:
             temp.alarm(timeout)
-            starttext  = 'Now processing Pointing %s (%s)!'%(pointing, fe)
+            starttext  = 'Now processing Pointing %s (%s, %)!'%(pointing, fe)
+            starttext += hasfluxtext
             starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
 
             # there's no calfile or overwriting here
@@ -1313,7 +1317,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
                 __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
-            if pointing_dict[pointing]['hasflux']==True:
+            if hasflux:
                 redcal(pointing, fe=fe, doPlot=doPlot)
             else:
                 redpnt(pointing, fe=fe, doPlot=doPlot)
