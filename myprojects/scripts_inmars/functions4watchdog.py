@@ -1157,7 +1157,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
     fe = str.upper(fe)
 
     # info print
-    #info('Processing Fsweeps (%s)'%fe)
+    info('Processing Fsweeps (%s)'%fe)
 
     # track reductions
     total = len(fsweep_list)
@@ -1287,7 +1287,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
     fe = str.upper(fe)
 
     # info print
-    #info('Processing WireScans (%s)'%fe)
+    info('Processing WireScans (%s)'%fe)
 
     # track reductions
     total = len(wscan_list)
@@ -1423,7 +1423,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
     fe = str.upper(fe)
 
     # info print
-    #info('Processing Pointings (%s)'%fe)
+    info('Processing Pointings (%s)'%fe)
 
     # track reductions
     total = len(pointing_list)
@@ -1521,7 +1521,7 @@ def __reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=Tru
     fe = str.upper(fe)
 
     # info print
-    #info('Processing Foci (%s)'%fe)
+    info('Processing Foci (%s)'%fe)
 
     # track reductions
     total = len(focus_list)
@@ -1613,7 +1613,7 @@ def __reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=Tru
 # =============================================================================
 # Function that actually runs watchdog
 # =============================================================================
-def __watchdog_run(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
+def __watchdog_run_old(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
 
@@ -1692,3 +1692,109 @@ def __watchdog_run(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='
             time_current = time.time()
             if time_current - time_0 > 5:  # at least 5 seconds
                 __watchdog_run(fe=fe, mode='loop', doPlot=doPlot, timeout=timeout, firstloop=firstloop)
+
+
+
+def watchdog_run(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
+    global __watchdog_MPL_figure
+    fe = str.upper(fe)
+    assert fe in ['LFA', 'DUAL'], 'fe must be LFA or DUAL'
+    fe_mode = 'LFA' if fe=='LFA' else 'LFA + HFA'
+    assert mode in ['single', 'loop'], 'mode must be single or loop'
+    assert type(timeout) in [int, float] or timeout == 'default', 'timeout must be an integer, float, or "default"'
+    timeout = int(timeout) if timeout!='default' else timeout
+    assert timeout < 600, 'Timeout is larger than 10 minutes!'
+
+    # Check current directory is a "Reduction" directory, otherwise ask if continue
+    if firstloop==True:
+        cwd = os.getcwd()
+        if str.upper(cwd.split('/')[-1])!='REDUCTION':
+            message  = '-----------------------------------------------------\n'
+            message += '-----------            Warning!           -----------\n'
+            message += '-----------------------------------------------------\n'
+            message += 'Current directory:\n'
+            message += '%s\n'%cwd
+            message += 'is not a Reduction folder. You may miss the required\n'
+            message += 'blacklist file for Watchdog. It is recommended to run\n'
+            message += 'Watchdog in the Reduction folder of the project.\n'
+            message += '\nContinue anyways? (y/N)'
+
+            user_input = raw_input(message)
+            user_input = str(user_input)
+
+            if str.upper(user_input) in ['', 'N', 'NO']:
+                info('Quitting Watchdog')
+                return
+            else:
+                firstloop=False
+                pass
+
+    # check blacklist
+    __watchdog_check_blacklist()
+
+    # LFA timeout computations
+    calfactor = 1.5  # more time for Pointing/Focus
+    if timeout=='default':
+        default_lfatimeout = 90  # seconds for LFA KID calibrations
+        lfatimeouts = [default_lfatimeout, default_lfatimeout*calfactor]  # more time for Pointing/Focus
+    else:
+        lfatimeouts = [timeout, timeout*calfactor]  # more time for Pointing/Focus
+
+    # HFA timeout computations
+    hfatimeouts = [lfatimeouts[0]*3, lfatimeouts[1]*3]  # 3x time for HFA (3x KIDs in HFA)
+
+    # Initialize figure and assign to global variable
+    if doPlot:
+        __watchdog_figure_ensure()
+
+    # print logo
+    __watchdog_printlogo()
+
+    # Initial info print
+    if mode=='single':
+        info('Watchdog in single-run mode for %s.'%fe_mode)
+    else:
+        info('Watchdog in loop mode for %s, CTRL+C to exit!'%fe_mode)
+
+    # define LFA lists/dicts
+    fsL_LFA, wsL_LFA, pL_LFA, pD_LFA, fL_LFA, fD_LFA = __watchdog_findCalScans(fe='LFA')
+
+    # if fe_mode == 'LFA', reduce Fsweeps and WireScans for LFA, and Pointings and Foci for LFA
+    if fe_mode == 'LFA':
+        __reduce_Fsweep_list(fsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __reduce_WireScan_list(wsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        if doTelCals==True:
+            __reduce_Pointing_list(pL_LFA, pD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                   skipall=skipall)
+            __reduce_Focus_list(fL_LFA, fD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                skipall=skipall)
+
+    # if fe_mode == 'LFA + HFA', reduce Fsweeps and WireScans for both LFA and HFA (but first HFA), but only reduce Pointings and Foci for HFA
+    elif fe_mode == 'LFA + HFA':
+        # define HFA lists/dicts
+        fsL_HFA, wsL_HFA, pL_HFA, pD_HFA, fL_HFA, fD_HFA = __watchdog_findCalScans(fe='HFA')
+        __reduce_Fsweep_list(fsL_HFA, fe='HFA', timeout=hfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __reduce_WireScan_list(wsL_HFA, fe='HFA', timeout=hfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __reduce_Fsweep_list(fsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __reduce_WireScan_list(wsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        if doTelCals==True:
+            __reduce_Pointing_list(pL_HFA, pD_HFA, fe='HFA', timeout=hfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                   skipall=skipall)
+            __reduce_Focus_list(fL_HFA, fD_HFA, fe='HFA', timeout=hfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                skipall=skipall)
+
+    # single-run mode: reduce all calibrations in the list once, then exit
+    if mode=='single':
+        info('All calibrations in the list have been reduced once, exiting Watchdog.')
+        return
+
+    if mode=='loop':
+        info('Checking back in 5 seconds...')
+        time_0 = time.time()
+        print('')
+        print('')
+        print('')
+        while True:
+            time_current = time.time()
+            if time_current - time_0 > 5:  # at least 5 seconds
+                watchdog_run(fe=fe, mode='loop', doPlot=doPlot, timeout=timeout, firstloop=firstloop)
