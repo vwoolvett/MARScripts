@@ -1354,11 +1354,11 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
         except Exception as e:
             temp.alarm(0)
 
-            errorstr  = 'Reduction of WireScan %i (%s) failed!'%(pointing, fe)
+            errorstr  = 'Reduction of Pointing %i (%s) failed!'%(pointing, fe)
             exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
             errorstr += '\n\nException was: \n%s'%exceptstr
             errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(pointing, fe)
-            __watchdog_write_to_blacklist(pointing,fe,'WireScan',e,0)
+            __watchdog_write_to_blacklist(pointing,fe,'Pointing',e,0)
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
                 __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
