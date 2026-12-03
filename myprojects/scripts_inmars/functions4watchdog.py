@@ -1516,9 +1516,97 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
 
 
 
-def __reduce_Focus_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
-    """ TODO """
-    return
+def __reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
+    import signal as temp
+    fe = str.upper(fe)
+
+    # info print
+    info('Processing Foci (%s)'%fe)
+
+    # track reductions
+    total = len(focus_list)
+    already_reduced = 0
+
+    # Iterate over wscan list
+    for focus in focus_list:
+        temp.signal(temp.SIGALRM, __watchdog_timeout_handler)
+        direction = focus_dict[focus]['direction']
+        directiontext = '\n\nFocus direction: %s'%direction
+        try:
+            temp.alarm(timeout)
+            starttext  = 'Now processing Focus %s (%s) on %s:'%(focus, fe, focus_dict[focus]['source'])
+            starttext += directiontext
+            starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
+
+            # there's no calfile or overwriting here, just announce.
+            # Telescope calibrations already seen are not in focus_list
+            __watchdog_announce(starttext)
+
+            # Open PGP if closed by Fsweep/WireScan
+            __watchdog_openPGP()
+
+            # Working skipall
+            if skipall:
+                __watchdog_write_to_donelist(focus, fe=fe, caltype='Focus-%s'%direction)
+
+            # Normal reduction
+            else:
+                if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
+                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+                redmfoc(focus, fe=fe, doPlot=doPlot)
+                temp.alarm(0)
+                resulttext, resultcolor = __watchdog_evaluate_calibration(focus, fe=fe, isPointing=False)
+                __watchdog_announce(resulttext)
+                __watchdog_write_to_donelist(focus, fe=fe, caltype='Focus-%s'%direction)
+                if doPlot and fig is not None:
+                    __watchdog_figure_ensure()
+                    __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
+                    __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
+
+            # scan blankspace
+            print('\n\n\n')
+
+        # if failed, write to blacklist unless CTRL+C
+        except KeyboardInterrupt:
+            temp.alarm(0)
+            raise KeyboardInterrupt
+
+        except TimeoutError as e:
+            temp.alarm(0)
+            errorstr  = 'Reduction of Focus %i (%s) failed!'%(focus, fe)
+            exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
+            errorstr += '\n\nException was: \n%s'%exceptstr
+            errorstr += '\nAt a timeout of %i s'%timeout
+            errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(focus, fe)
+            __watchdog_announce(errorstr)
+            __watchdog_write_to_blacklist(focus,fe,'Focus-%s'%direction,e,timeout)
+            if doPlot and fig is not None:
+                __watchdog_figure_ensure()
+                __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
+            # scan blankspace
+            print('\n\n\n')
+
+        except Exception as e:
+            temp.alarm(0)
+
+            errorstr  = 'Reduction of Focus %i (%s) failed!'%(focus, fe)
+            exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
+            errorstr += '\n\nException was: \n%s'%exceptstr
+            errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(focus, fe)
+            __watchdog_announce(errorstr)
+            __watchdog_write_to_blacklist(focus,fe,'Focus-%s'%direction,e,0)
+            if doPlot and fig is not None:
+                __watchdog_figure_ensure()
+                __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
+            # scan blankspace
+            print('\n\n\n')
+
+        finally:
+            temp.alarm(0)
+
+    if already_reduced==total:
+        info('No new Pointings to reduce.')
 
 
 
@@ -1580,6 +1668,8 @@ def __watchdog_run(fe='LFA', mode='loop', doTelCals=False, doPlot=True, timeout=
         if doTelCals==True:
             __reduce_Pointing_list(pointing_list, pointing_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure,
                                    skipall=skipall)
+            __reduce_Focus_list(focus_list, focus_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                skipall=skipall)
 
     if mode=='loop':
         # print logo
@@ -1591,6 +1681,8 @@ def __watchdog_run(fe='LFA', mode='loop', doTelCals=False, doPlot=True, timeout=
         if doTelCals==True:
             __reduce_Pointing_list(pointing_list, pointing_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure,
                                    skipall=skipall)
+            __reduce_Focus_list(focus_list, focus_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                skipall=skipall)
         info('Checking back in 5 seconds...')
         time_0 = time.time()
         print('')
