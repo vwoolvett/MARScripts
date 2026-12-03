@@ -1695,7 +1695,7 @@ def __watchdog_run_old(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeo
 
 
 
-def watchdog_run(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
+def watchdog(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
     global __watchdog_MPL_figure
     fe = str.upper(fe)
     assert fe in ['LFA', 'DUAL'], 'fe must be LFA or DUAL'
@@ -1703,7 +1703,8 @@ def watchdog_run(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='de
     assert mode in ['single', 'loop'], 'mode must be single or loop'
     assert type(timeout) in [int, float] or timeout == 'default', 'timeout must be an integer, float, or "default"'
     timeout = int(timeout) if timeout!='default' else timeout
-    assert timeout < 600, 'Timeout is larger than 10 minutes!'
+    if timeout!='default':
+        assert timeout < 600, 'Timeout is larger than 10 minutes!'
 
     # Check current directory is a "Reduction" directory, otherwise ask if continue
     if firstloop==True:
@@ -1797,4 +1798,4 @@ def watchdog_run(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='de
         while True:
             time_current = time.time()
             if time_current - time_0 > 5:  # at least 5 seconds
-                watchdog_run(fe=fe, mode='loop', doPlot=doPlot, timeout=timeout, firstloop=firstloop)
+                watchdog(fe=fe, mode='loop', doPlot=doPlot, timeout=timeout, firstloop=firstloop, skipall=skipall)
