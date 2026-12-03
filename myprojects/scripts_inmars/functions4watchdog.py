@@ -1418,7 +1418,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
 
 
-def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None):
+def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
     import signal as temp
     fe = str.upper(fe)
 
@@ -1447,6 +1447,10 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
 
             # Open PGP if closed by Fsweep/WireScan
             __watchdog_openPGP()
+
+            if skipall:
+                __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
+                next
 
             if doPlot and fig is not None:
                 __watchdog_figure_ensure()
@@ -1511,7 +1515,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
 
 
 
-def __reduce_Focus_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None):
+def __reduce_Focus_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
     """ TODO """
     return
 
@@ -1520,7 +1524,7 @@ def __reduce_Focus_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPl
 # =============================================================================
 # Function that actually runs watchdog
 # =============================================================================
-def __watchdog_run(fe='LFA', mode='loop', doTelCals=False, doPlot=True, timeout='default', firstloop=True):
+def __watchdog_run(fe='LFA', mode='loop', doTelCals=False, doPlot=True, timeout='default', firstloop=True, skipall=False):
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
 
@@ -1573,7 +1577,8 @@ def __watchdog_run(fe='LFA', mode='loop', doTelCals=False, doPlot=True, timeout=
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         if doTelCals==True:
-            __reduce_Pointing_list(pointing_list, pointing_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
+            __reduce_Pointing_list(pointing_list, pointing_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                   skipall=skipall)
 
     if mode=='loop':
         # print logo
@@ -1583,7 +1588,8 @@ def __watchdog_run(fe='LFA', mode='loop', doTelCals=False, doPlot=True, timeout=
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         if doTelCals==True:
-            __reduce_Pointing_list(pointing_list, pointing_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
+            __reduce_Pointing_list(pointing_list, pointing_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                   skipall=skipall))
         info('Checking back in 5 seconds...')
         time_0 = time.time()
         print('')
