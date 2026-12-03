@@ -1056,7 +1056,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
             temp.alarm(timeout)
             # check reduction exists
             reductionexists = os.path.exists('CalFiles/fsweep_%s_%s.csv'%(fsweep, fe))
-            starttext  = 'Now processing Fsweep %s (%s)!'%(fsweep, fe)
+            starttext  = 'Now processing Fsweep %s (%s):'%(fsweep, fe)
             starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
 
             # does not exist
@@ -1186,7 +1186,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
             temp.alarm(timeout)
             # check reduction exists
             reductionexists = os.path.exists('CalFiles/beam_scanner_%s_%s.csv'%(wscan, fe))
-            starttext  = 'Now processing WireScan %s (%s)!'%(wscan, fe)
+            starttext  = 'Now processing WireScan %s (%s):'%(wscan, fe)
             starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
 
             # does not exist
@@ -1320,7 +1320,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
                       '\n\nLacks tabulated flux: using redpnt()'
         try:
             temp.alarm(timeout)
-            starttext  = 'Now processing Pointing %s (%s)!'%(pointing, fe)
+            starttext  = 'Now processing Pointing %s (%s) on %s:'%(pointing, fe, pointing_dict[pointing]['source'])
             starttext += hasfluxtext
             starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
 
