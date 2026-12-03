@@ -1289,10 +1289,94 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
 
 
+def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None):
+    import signal as temp
+    fe = str.upper(fe)
+
+    # info print
+    info('Processing Pointings (%s)'%fe)
+
+    # track reductions
+    total = len(pointing_list)
+    already_reduced = 0
+
+    # Iterate over wscan list
+    for pointing in pointing_list:
+        temp.signal(temp.SIGALRM, __watchdog_timeout_handler)
+        try:
+            temp.alarm(timeout)
+            starttext  = 'Now processing Pointing %s (%s)!'%(pointing, fe)
+            starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
+
+            # there's no calfile or overwriting here
+            __watchdog_announce(starttext)
+            if doPlot and fig is not None:
+                __watchdog_figure_ensure()
+                __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+            if pointing_dict[pointing]['hasflux']==True:
+                redcal(pointing, fe=fe, doPlot=doPlot)
+            else:
+                redpnt(pointing, fe=fe, doPlot=doPlot)
+            temp.alarm(0)
+
+            #resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+            #__watchdog_announce(resulttext)
+            #if doPlot and fig is not None:
+            #    __watchdog_figure_ensure()
+            #    __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
+            #    __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
+            #    __watchdog_figure_ensure()
+            #    reduceWireScan(wscan, fe=fe, doPlot=doPlot, fig=fig)
+            #    __watchdog_figure_update(fig=fig, pausetime=10)
+
+            # scan blankspace
+            print('\n\n\n')
+
+        # if failed, write to blacklist unless CTRL+C
+        except KeyboardInterrupt:
+            temp.alarm(0)
+            raise KeyboardInterrupt
+
+        except TimeoutError as e:
+            temp.alarm(0)
+            errorstr  = 'Reduction of Pointing %i (%s) failed!'%(pointing, fe)
+            exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
+            errorstr += '\n\nException was: \n%s'%exceptstr
+            errorstr += '\nAt a timeout of %i s'%timeout
+            errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(pointing, fe)
+            __watchdog_write_to_blacklist(pointing,fe,'Pointing',e,timeout)
+            if doPlot and fig is not None:
+                __watchdog_figure_ensure()
+                __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
+            # scan blankspace
+            print('\n\n\n')
+
+        except Exception as e:
+            temp.alarm(0)
+
+            errorstr  = 'Reduction of WireScan %i (%s) failed!'%(pointing, fe)
+            exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
+            errorstr += '\n\nException was: \n%s'%exceptstr
+            errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(pointing, fe)
+            __watchdog_write_to_blacklist(pointing,fe,'WireScan',e,0)
+            if doPlot and fig is not None:
+                __watchdog_figure_ensure()
+                __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
+            # scan blankspace
+            print('\n\n\n')
+
+        finally:
+            temp.alarm(0)
+
+    if already_reduced==total:
+        info('No new Pointings to reduce.')
+
+
+
 # =============================================================================
 # Function that actually runs watchdog
 # =============================================================================
-def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstloop=True):
+def __watchdog_run(fe='LFA', mode='loop', doTelCals=False, doPlot=True, timeout='default', firstloop=True):
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
 
@@ -1344,6 +1428,8 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
         fsweep_list, wscan_list, pointing_list, pointing_dict, focus_list, focus_dict = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
+        if doTelCals==True:
+            __reduce_Pointing_list(pointing_list, pointing_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
 
     if mode=='loop':
         # print logo
@@ -1352,6 +1438,8 @@ def __watchdog_run(fe='LFA', mode='loop', doPlot=True, timeout='default', firstl
         fsweep_list, wscan_list, pointing_list, pointing_dict, focus_list, focus_dict = __watchdog_findCalScans(fe=fe)
         __reduce_Fsweep_list(fsweep_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         __reduce_WireScan_list(wscan_list, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
+        if doTelCals==True:
+            __reduce_Pointing_list(pointing_list, pointing_dict, fe=fe, timeout=timeout, doPlot=doPlot, fig=__watchdog_MPL_figure)
         info('Checking back in 5 seconds...')
         time_0 = time.time()
         print('')
