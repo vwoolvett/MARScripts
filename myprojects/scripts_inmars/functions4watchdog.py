@@ -696,16 +696,18 @@ def __watchdog_evaluate_calibration(scan, fe='LFA', isPointing=False):
 
     # WireScan
     if iskidcal and Wscan_exists:
-        text, color = __watchdog_evaluate_WireScan(scan, fe=fe)
+        text, color = __watchdog_evaluate_WireScan(scan, fe=fe)  # TODO
         return text, color
 
     # Pointing
     if iskidcal==False and isPointing==True:
-        text, color = __watchdog_evaluate_Pointing(scan, fe=fe)
+        text, color = __watchdog_evaluate_Pointing(scan, fe=fe)  # TODO
+        return text, color
 
     # Focus
     if iskidcal==False and isPointing==False:
-        text, color = __watchdog_evaluate_Focus(scan, fe=fe)
+        text, color = __watchdog_evaluate_Focus(scan, fe=fe)  # TODO
+        return text, color
 
 
 
@@ -1454,9 +1456,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
             else:
                 redpnt(pointing, fe=fe, doPlot=doPlot)
             temp.alarm(0)
-            print('BEFORE')
             resulttext, resultcolor = __watchdog_evaluate_calibration(pointing, fe=fe, isPointing=True)
-            print('AFTER')
             __watchdog_announce(resulttext)
             __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
             if doPlot and fig is not None:
