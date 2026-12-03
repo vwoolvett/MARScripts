@@ -1613,7 +1613,7 @@ def __reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=Tru
 # =============================================================================
 # Function that actually runs watchdog
 # =============================================================================
-def __watchdog_run(fe='LFA', mode='loop', doTelCals=False, doPlot=True, timeout='default', firstloop=True, skipall=False):
+def __watchdog_run(fe='LFA', mode='loop', doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
 
