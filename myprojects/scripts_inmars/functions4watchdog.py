@@ -59,7 +59,7 @@ def __watchdog_announce(text, delimiter='=', skip=None):
     @type skip: None or str
     """
     if type(text)!=str:
-        text = 'This print failed because argument is not string'
+        text = 'This text failed because it is not string!'
     mylines = text.split('\n')
     lengths = [len(line) for line in mylines]
     longest = max(lengths)
@@ -106,7 +106,7 @@ def __watchdog_timeout_handler(signum, frame):
 # MPL figure functions
 # =============================================================================
 def __watchdog_figure_ensure():
-    """ Ensures watchdog figure exists, is plottable, and is blank """
+    """ Ensures global MPL watchdog figure exists and is ready to plot """
 
     global __watchdog_MPL_figure
     figtitle = "Global Watchdog MPL Figure"
@@ -119,7 +119,7 @@ def __watchdog_figure_ensure():
         plt.pause(0.1)
     
     else:
-        # if Window closed, reopen
+        # if Window closed, re-create figure and window
         if __watchdog_MPL_figure.canvas.manager.window==None:
             # Close preexisting figures
             plt.close()
@@ -129,15 +129,16 @@ def __watchdog_figure_ensure():
             __watchdog_MPL_figure.canvas.set_window_title(figtitle)
             __watchdog_MPL_figure.show()
             plt.pause(0.1)
+
+        # if window available keep using same figure with opened window
         else:
-            # keep using same figure with opened window
             pass
 
 
 
 def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
     """
-    Updates global figure for watchdog
+    Updates global MPL figure for watchdog
 
     @param fig: figure to update
     @type fig: matplotlib figure instance
@@ -155,7 +156,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
                             flashcolor='green', offcolor='black', n_flashes=5,
                             flashtime=0.5, backtoblack=True):
     """
-    Flashes global figure for watchdog with a text, going from flashcolor to
+    Flashes global MPL watchdog figure with a text, going from flashcolor to
     offcolor n_flashes times, each of which lasts 2*flashtime.
 
     @param fig: figure to update
@@ -175,9 +176,8 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
     @param backtoblack: Whether to leave mpl settings in black at end, def True
     @type backtoblack: bool
     """
-    assert type(text)==str
     if type(text)!=str:
-        text = ''
+        text = 'This text failed because it is not string!'
     __watchdog_figure_ensure()
 
     bbox=dict(
@@ -186,6 +186,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
         linewidth=1,
         boxstyle='square,pad=0.3'
     )
+
     frames = np.arange(n_flashes)
     for frame in frames:
         if frame % 2 == 0:
@@ -195,7 +196,9 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
         fig.clf()
         fig.set_facecolor(color)
         if text!='':
-            txt = fig.text(0.5, 0.5, text, bbox=bbox, fontdict={'fontsize':fontsize}, ha='center', va='center', color='white')
+            txt = fig.text(0.5, 0.5, text, bbox=bbox,
+                           fontdict={'fontsize':fontsize},
+                           ha='center', va='center', color='white')
             txt.set_multialignment('left')
         __watchdog_figure_update(fig=fig, pausetime=flashtime)
 
@@ -204,9 +207,11 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
 
 
 
-def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20, facecolor='green', duration=10, backtoblack=True):
+def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20,
+                           facecolor='green', duration=10, backtoblack=True):
     """
-    Updates global figure with a text in front of a facecolor face for duration
+    Updates global MPL watchdog figure with a text in front of a color
+    background for a given duration.
 
     @param fig: figure to update
     @type fig: matplotlib figure instance
@@ -220,17 +225,10 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20, face
     @type duration: int/float
     @param backtoblack: Whether to leave mpl settings in black at end, def True
     @type backtoblack: bool
-    """    
-    assert type(text)==str
+    """
+    if type(text)!=str:
+        text = 'This text failed because it is not string!'
     __watchdog_figure_ensure()
-
-    #nlines = text.count('\n')
-    #if nlines < 2:
-    #    ha = 'center'
-    #    va = 'center'
-    #else:
-    #    ha = 'left'
-    #    va = 'center'
 
     bbox=dict(
         facecolor='black',
@@ -238,12 +236,16 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20, face
         linewidth=1,
         boxstyle='square,pad=0.3'
     )
+
     fig.clf()
     fig.set_facecolor(facecolor)
     if text!='':
-        txt = fig.text(0.5, 0.5, text, bbox=bbox, fontdict={'fontsize':fontsize}, ha='center', va='center', color='white')
+        txt = fig.text(0.5, 0.5, text, bbox=bbox,
+                       fontdict={'fontsize':fontsize},
+                       ha='center', va='center', color='white')
         txt.set_multialignment('left')
     __watchdog_figure_update(fig=fig, pausetime=duration)
+    
     if backtoblack:
         fig.set_facecolor('black')
 
@@ -272,7 +274,7 @@ def __watchdog_openPGP():
 # blacklist functions
 # =============================================================================
 def __watchdog_check_blacklist():
-    """Creates hidden watchdog directory and blacklist if non-existent"""
+    """ Creates hidden watchdog directory and blacklist if non-existent """
 
     # Create watchdog folder for blacklist and others
     if os.path.exists('./.watchdog')==False:
@@ -280,12 +282,14 @@ def __watchdog_check_blacklist():
 
     # Create csv header
     if not os.path.exists('./.watchdog/watchdog_blacklist.csv'):
+        header  = '# List of calibration scans that have failed\n'
+        header += '# in their reduction to avoid reducing them again\n'
+        # Leave the following spacing untouched! Allows easy reading
+        # of blacklist
+        header += '# scan , fe , type           , timeout, error'+\
+                  '                    , errordescription\n'
         with open('./.watchdog/watchdog_blacklist.csv', 'w') as f:
-            f.write('# List of calibration scans that have failed\n')
-            f.write('# in their reduction to avoid reducing them again\n')
-            # Leave the following spacing untouched! Allows easy reading
-            # of blacklist
-            f.write('# scan , fe , type           , timeout, error                    , errordescription\n')
+            f.write(header)
             f.close()
 
 
@@ -312,13 +316,14 @@ def __watchdog_read_blacklist(fe='LFA', returnDict=False):
         blacklistdict = {}
         lines = f.readlines()
         for line in lines:
-            if line[0] != '#' and str.upper(line.split(',')[1].split()[0])==fe:
-                calscan = int(line.split(',')[0])
-                calscanfe = line.split(',')[1]
-                calscantype = line.split(',')[2]
-                timeout = line.split(',')[3]
-                error = line.split(',')[4]
-                errordesc = line.split(',')[5]  # might have commas but is last CSV value
+            line_split = line.split(',')
+            if line[0] != '#' and str.upper(line_split[1].strip())==fe:
+                calscan = int(line_split[0].strip())
+                calscanfe = line_split[1].strip()
+                calscantype = line_split[2].strip()
+                timeout = line_split[3].strip()
+                error = line_split[4].strip()
+                errordesc = ','.join(line_split[5:]).strip()
 
                 blacklistdict[calscan] = {'scan':calscan,
                                           'fe':calscanfe,
@@ -348,7 +353,7 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
     @type fe: str
     @param caltype: type of calibration; Fsweep, WireScan, Pointing, Focus
     @type caltype: str
-    @param error: error or exception raised during reduction. Can be just a string.
+    @param error: error or exception raised during reduction. Can be a string.
     @type error: Exception/error or str
     @param timeout: if error is TimeoutError, the time out time
     @type timeout: float/int
@@ -364,6 +369,7 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
 
     if scan not in blacklist:
         with open('./.watchdog/watchdog_blacklist.csv', 'a') as f:
+            # only happens when scanIsFsweep==False or scanIsBeamscan==False
             if type(error)==str:
                 errorstr = error
                 aux = 'an Fsweep' if 'Fsweep' in errorstr else 'a WireScan'
@@ -371,19 +377,23 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
             else:
                 errorstr = type(error).__name__
                 errordesc = error.message
+
+                # If the message is empty, use the string representation of
+                # the error
                 if errordesc == '':
                     errordesc = str(error)
-                    if len(errordesc)!=0:
-                        if errordesc[0]=="'":
-                            errordesc = errordesc[1:]
-                        if errordesc[-1]=="'":
-                            errordesc = errordesc[:-1]
+                    # For timeout errors, add the timeout time
+                    if 'timed out' in errordesc:
+                        errordesc = 'Reduction timed out after %s seconds'\
+                                    %str(int(timeout))
             
             caltype2write = caltype.ljust(15)
             timeout = str(int(timeout)).ljust(7)
             errorstr = errorstr.ljust(25)
 
-            f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype2write, timeout, errorstr, errordesc))
+            f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype2write,
+                                                  timeout, errorstr,
+                                                  errordesc))
             f.close()
 
 
@@ -401,12 +411,13 @@ def __watchdog_check_donelist():
 
     # Create csv header
     if not os.path.exists('./.watchdog/watchdog_donelist.csv'):
+        header  = '# List of telescope calibration scans that have already\n'
+        header += '# been visualized to avoid reducing them again\n'
+        # Leave the following spacing untouched! Allows easy reading
+        # of donelist
+        header += '# scan , fe , type\n'
         with open('./.watchdog/watchdog_donelist.csv', 'w') as f:
-            f.write('# List of telescope calibration scans that have already\n')
-            f.write('# been visualized to avoid reducing them again\n')
-            # Leave the following spacing untouched! Allows easy reading
-            # of donelist
-            f.write('# scan , fe , type\n')
+            f.write(header)
             f.close()
 
 
@@ -433,10 +444,11 @@ def __watchdog_read_donelist(fe='LFA', returnDict=False):
         donelistdict = {}
         lines = f.readlines()
         for line in lines:
-            if line[0] != '#' and str.upper(line.split(',')[1].split()[0])==fe:
-                calscan = int(line.split(',')[0])
-                calscanfe = line.split(',')[1]
-                calscantype = line.split(',')[2]
+            line_split = line.split(',')
+            if line[0] != '#' and str.upper(line_split[1].strip())==fe:
+                calscan = int(line_split[0].strip())
+                calscanfe = line_split[1].strip()
+                calscantype = line_split[2].strip()
 
                 donelistdict[calscan] = {'scan':calscan,
                                           'fe':calscanfe,
@@ -1001,7 +1013,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 # =============================================================================
 # List/Dictionary-reducing functions
 # =============================================================================
-def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doPlot=True, fig=None):
+def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doPlot=True, fig=None):
     import signal as temp
     fe = str.upper(fe)
 
@@ -1131,7 +1143,7 @@ def __reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=False, doP
 
 
 
-def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, doPlot=True, fig=None):
+def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, doPlot=True, fig=None):
     import signal as temp
     fe = str.upper(fe)
 
@@ -1267,7 +1279,7 @@ def __reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=False, do
 
 
 
-def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
+def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
     import signal as temp
     fe = str.upper(fe)
 
@@ -1365,7 +1377,7 @@ def __reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, d
 
 
 
-def __reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
+def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
     import signal as temp
     fe = str.upper(fe)
 
@@ -1530,26 +1542,26 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=Tr
 
     # if mode == 'LFA', reduce Fsweeps and WireScans for LFA, and Pointings and Foci for LFA
     if mode == 'LFA':
-        __reduce_Fsweep_list(fsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
-        __reduce_WireScan_list(wsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __watchdog_reduce_Fsweep_list(fsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __watchdog_reduce_WireScan_list(wsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
         if doTelCals==True:
-            __reduce_Pointing_list(pL_LFA, pD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+            __watchdog_reduce_Pointing_list(pL_LFA, pD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
                                    skipall=skipall)
-            __reduce_Focus_list(fL_LFA, fD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+            __watchdog_reduce_Focus_list(fL_LFA, fD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
                                 skipall=skipall)
 
     # if mode == 'DUAL', reduce Fsweeps and WireScans for both LFA and HFA (but first HFA), but only reduce Pointings and Foci for HFA
     elif mode == 'DUAL':
         # define HFA lists/dicts
         fsL_HFA, wsL_HFA, pL_HFA, pD_HFA, fL_HFA, fD_HFA = __watchdog_findCalScans(fe='HFA')
-        __reduce_Fsweep_list(fsL_HFA, fe='HFA', timeout=hfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
-        __reduce_WireScan_list(wsL_HFA, fe='HFA', timeout=hfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
-        __reduce_Fsweep_list(fsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
-        __reduce_WireScan_list(wsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __watchdog_reduce_Fsweep_list(fsL_HFA, fe='HFA', timeout=hfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __watchdog_reduce_WireScan_list(wsL_HFA, fe='HFA', timeout=hfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __watchdog_reduce_Fsweep_list(fsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
+        __watchdog_reduce_WireScan_list(wsL_LFA, fe='LFA', timeout=lfatimeouts[0], doPlot=doPlot, fig=__watchdog_MPL_figure)
         if doTelCals==True:
-            __reduce_Pointing_list(pL_HFA, pD_HFA, fe='HFA', timeout=hfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+            __watchdog_reduce_Pointing_list(pL_HFA, pD_HFA, fe='HFA', timeout=hfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
                                    skipall=skipall)
-            __reduce_Focus_list(fL_HFA, fD_HFA, fe='HFA', timeout=hfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+            __watchdog_reduce_Focus_list(fL_HFA, fD_HFA, fe='HFA', timeout=hfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
                                 skipall=skipall)
 
     # single-run: reduce all calibrations in the list once, then exit
