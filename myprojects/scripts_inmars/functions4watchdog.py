@@ -1536,6 +1536,31 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
 # Function that actually runs watchdog
 # =============================================================================
 def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=True, skipall=False, firstloop=True):
+    """
+    Run the Watchdog calibration reduction function. Reduces all new Fsweeps,
+    WireScans, Pointings, and Foci for the specified mode (LFA or DUAL).
+    In DUAL mode, it only reduces Pointings and Foci for HFA, since it requires
+    more optical precision.
+    Can run in loop mode to continuously check for new calibrations.
+
+    @param mode: 'LFA' or 'DUAL', which frontend(s) to reduce
+    @type mode: str
+    @param loop: whether to run in loop mode (True) or single-run mode (False)
+    @type loop: bool
+    @param doTelCals: reduce Telescope calibrations (Pointings and Foci, default True)
+    @type doTelCals: bool
+    @param timeout: timeout in seconds for each calibration reduction (default 60s)
+    @type timeout: int, float, or 'default'
+    @param doPlot: whether to plot the results (default True)
+    @type doPlot: bool
+    @param skipall: whether to skip all Telescope calibrations (default False).
+                    Useful to use one time with loop=False to skip all
+                    previous Telescope calibrations (mark as done) and then run
+                    Watchdog in loop mode for the session.
+    @type skipall: bool
+    @param firstloop: whether this is the first loop (default True). Used to
+                      check if the current directory is a Reduction folder.
+    """
     global __watchdog_MPL_figure
     assert type(mode) == str, "mode must be a string"
     mode = str.upper(mode)
