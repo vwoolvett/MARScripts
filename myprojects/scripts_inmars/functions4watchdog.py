@@ -560,11 +560,12 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
         if len(power) ==0:
             messagewarnings += "\nWarning: %s-%i has no valid KIDs"%(fe,chain)
             OK=False 
-            continue
+            continue  # skip to next chain
 
         if len(power)<(N_kids/2):
             messagewarnings += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,
                                                                     len(power))
+            OK=False
 
         if np.isnan(noise).all():
             noise_corrupted=True  
@@ -639,13 +640,8 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
     # loop over chains
     OK=True
     for chain in av_chains:
-        #signalX = []  # kHz
-        #signalY = []  # kHz
         power = []  # dBm
         ellipticity = []
-        #noise = []  # kHz/sqrt(Hz) or kHz sqrt(s)
-        #signal = []  # kHz
-        #df2k = []  # K/kHz
         net = []  # mK sqrt(s)
         response = [] # kHz/K, how much the resonance moves per Kelvin of extra optical power
 
@@ -655,13 +651,8 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
                 pass
             else:
                 tone = wD[kid]
-                #signalX.append(tone['signalX'])
-                #signalY.append(tone['signalY'])
                 power.append(tone['power'])
                 ellipticity.append(tone['ellipticity'])
-                #noise.append(tone['noise'])
-                #signal.append(tone['signal'])
-                #df2k.append(tone['phi2K'])
                 net.append(tone['NET'])
                 response.append(tone['response'])
 
@@ -673,15 +664,11 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
         if len(power)<(N_kids/2):
             messagewarnings += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,
                                                                     len(power))
+            OK=False
 
         # calculate per-chain medians
-        #SignalX = np.nanmedian(signalX)
-        #SignalY = np.nanmedian(signalY)
         Power = np.nanmedian(power)
         Ellipticity = np.nanmedian(ellipticity)
-        #Noise = np.nanmedian(noise)
-        #Signal = np.nanmedian(signal)
-        #Df2k = np.nanmedian(df2k)
         Net = np.nanmedian(net)
         Response = np.nanmedian(response)
 
