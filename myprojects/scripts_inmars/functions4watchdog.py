@@ -372,7 +372,7 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
     if scan not in blacklist:
         with open('./.watchdog/watchdog_blacklist.csv', 'a') as f:
             if type(error)==str:
-                errorstr = 'Error passed was a string, no description available'
+                errorstr = 'Error is only a string, no description available'
             else:
                 errorstr = type(error).__name__
                 errordesc = error.message
@@ -497,27 +497,24 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
     fD = reduceFsweep(scan, fe=fe, doReturn=True)
     tone_list = fD.keys()
 
-    kids_indict = {}
+    kids_dict = {}
     kids_withcal = {}
     kids_nocal = {}
-    bts_indict = {}
 
-    for tone in fD.keys():
+    for tone in tone_list:
         if fD[tone]['type']=='KID':
-            kids_indict[tone] = fD[tone]
+            kids_dict[tone] = fD[tone]
             if type(fD[tone]['phData'])==int:
                 kids_nocal[tone] = fD[tone]
             else:
                 kids_withcal[tone] = fD[tone]
-        else:
-            bts_indict[tone] = fD[tone]
 
-    kid_list = kids_indict.keys()
-    nrkids = len(kids_indict.keys())
+    nrkids = len(kids_dict.keys())
     nrvalid = len(kids_withcal.keys())
 
     # initiate message
-    message = 'Dictionary contains %i KIDs (%i with phi2dF cal)'%(nrkids, nrvalid)
+    message = 'Dictionary contains %i KIDs (%i with phi2dF calibration)'%\
+              (nrkids, nrvalid)
 
     # initiate warnings
     messagewarnings = ''
@@ -566,7 +563,8 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
             continue
 
         if len(power)<(N_kids/2):
-            messagewarnings += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,len(power))
+            messagewarnings += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,
+                                                                    len(power))
 
         if np.isnan(noise).all():
             noise_corrupted=True  
@@ -582,21 +580,24 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
         Depth = np.nanmedian(depth)
         Power = np.nanmedian(power)
         Responsivity = np.nanmedian(responsivity)
-        message += "\nInfo: %s-%i has an average responsivity of %.1f [rad/MHz]"%(fe,chain,Responsivity)
+
+        message += "\nInfo: %s-%i has a median responsivity of %.1f rad/MHz"%(fe,chain,Responsivity)
+
         if Power<-60:
             messagewarnings += "\nWarning: %s-%i has low power signals, %.1f dBm"%(fe,chain,Power)
             OK=False 
         elif T_sky<120 and Depth>-2:
-            messagewarnings += "\nWarning: %s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
+            messagewarnings += "\nWarning: %s-%i has shallow resonances, %.1f dB"%(fe,chain,Depth)
             OK=False 
         elif T_sky<160 and Depth>-1.5:
-            messagewarnings += "\nWarning: %s-%i has shallow resonances,%.1f dB"%(fe,chain,Depth)
+            messagewarnings += "\nWarning: %s-%i has shallow resonances, %.1f dB"%(fe,chain,Depth)
             OK=False 
         elif np.abs(Placement)>81:
             messagewarnings += "\nWarning: %s-%i: tones are not in resonance, Delta frequency is %i KHz"%(fe,chain,Placement)
             OK=False 
         else:
             pass
+
     if noise_corrupted:
         message += "\nInfo: some chains do not have noise trace analysis."
     if OK:
@@ -615,16 +616,92 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
 
 def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
     """ Auxiliary function for text generation """
-    wscan_dict = reduceWireScan(scan, fe=fe, doReturn=True)
+    wD = reduceWireScan(scan, fe=fe, doReturn=True, doPlot=False)
+    kid_list = wD.keys()
+
+    nrkids = len(kid_list)
+    medianNET = np.nanmedian([wD[kid]['NET'] for kid in kid_list])
 
     # initiate message
-    #message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
-    message = '(TODO) placeholder text for WireScan'
+    message = 'Dictionary contains %i KIDs. Median NET: %.1f mK sqrt(s).'\
+              %(nrkids, medianNET)
     
     # initiate warnings
     messagewarnings = ''
 
-    # CALCULATIONS HERE
+    # next is somewhat analogous to ArrayDiag
+    febe,av_chains,N_kids = getFebe(fe)
+    T_cabin_C=wD[kid_list[0]]['T_cabin_C']
+    T_sky = wD[kid_list[0]]['T_sky'] 
+    if T_sky>200:
+        message += "\nInfo: T_sky is %i K!"%T_sky
+
+    # loop over chains
+    OK=True
+    for chain in av_chains:
+        #signalX = []  # kHz
+        #signalY = []  # kHz
+        power = []  # dBm
+        ellipticity = []
+        #noise = []  # kHz/sqrt(Hz) or kHz sqrt(s)
+        #signal = []  # kHz
+        #df2k = []  # K/kHz
+        net = []  # mK sqrt(s)
+        response = [] # kHz/K, how much the resonance moves per Kelvin of extra optical power
+
+        kids=range((chain-1)*N_kids+1,chain*N_kids)
+        for kid in kids:
+            if kid not in kid_list:
+                pass
+            else:
+                tone = wD[kid]
+                #signalX.append(tone['signalX'])
+                #signalY.append(tone['signalY'])
+                power.append(tone['power'])
+                ellipticity.append(tone['ellipticity'])
+                #noise.append(tone['noise'])
+                #signal.append(tone['signal'])
+                #df2k.append(tone['phi2K'])
+                net.append(tone['NET'])
+                response.append(tone['response'])
+
+        if len(power)==0:
+            messagewarnings += "\nWarning: %s-%i has no valid KIDs"%(fe,chain)
+            OK=False 
+            continue
+
+        if len(power)<(N_kids/2):
+            messagewarnings += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,
+                                                                    len(power))
+
+        # calculate per-chain medians
+        #SignalX = np.nanmedian(signalX)
+        #SignalY = np.nanmedian(signalY)
+        Power = np.nanmedian(power)
+        Ellipticity = np.nanmedian(ellipticity)
+        #Noise = np.nanmedian(noise)
+        #Signal = np.nanmedian(signal)
+        #Df2k = np.nanmedian(df2k)
+        Net = np.nanmedian(net)
+        Response = np.nanmedian(response)
+
+        message += "\nInfo: %s-%i median NET of %.1f mK sqrt(s)"%(fe,chain,Net)
+
+        if Power<-60:
+            messagewarnings += "\nWarning: %s-%i has low power signals, %.1f dBm"%(fe,chain,Power)
+            OK=False
+        if Ellipticity>1.5:
+            messagewarnings += "\nWarning: %s-%i has high ellipticity, %.1f"%(fe,chain,Ellipticity)
+            OK=False
+        if Net>5:
+            messagewarnings += "\nWarning: %s-%i has high NET, %.1f mK sqrt(s)"%(fe,chain,Net)
+            OK=False
+        if Response<2.0:
+            messagewarnings += "\nWarning: %s-%i has low responsivity, %.1f kHz/K"%(fe,chain,Response)
+            OK=False
+
+    if OK:
+        message += "\n\nInfo: Array is responding well to wire!"
 
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
