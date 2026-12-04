@@ -1462,7 +1462,7 @@ def __reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=Tru
 # =============================================================================
 # Function that actually runs watchdog
 # =============================================================================
-def watchdog(mode='LFA', loop=True, doTelCals=True, doPlot=True, timeout='default', firstloop=True, skipall=False):
+def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=True, skipall=False, firstloop=True):
     global __watchdog_MPL_figure
     assert type(mode) == str, "mode must be a string"
     mode = str.upper(mode)
@@ -1494,9 +1494,9 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, doPlot=True, timeout='defaul
             if str.upper(user_input) in ['', 'N', 'NO']:
                 info('Quitting Watchdog')
                 return
-            else:
-                firstloop=False
-                pass
+
+        # for next loops, don't check current directory
+        firstloop=False
 
     # check blacklist
     __watchdog_check_blacklist()
@@ -1557,6 +1557,7 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, doPlot=True, timeout='defaul
         info('All calibrations in the list have been reduced once, exiting Watchdog.')
         return
 
+    # loop: reduce all calibrations in the list, then wait 5 seconds and check again
     if loop==True:
         info('Checking back in 5 seconds...')
         time_0 = time.time()
@@ -1566,4 +1567,4 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, doPlot=True, timeout='defaul
         while True:
             time_current = time.time()
             if time_current - time_0 > 5:  # at least 5 seconds
-                watchdog(mode=mode, loop=True, doPlot=doPlot, timeout=timeout, firstloop=firstloop, skipall=skipall)
+                watchdog(mode=mode, loop=True, doTelCals=doTelCals, timeout=timeout, doPlot=doPlot, skipall=skipall, firstloop=firstloop)
