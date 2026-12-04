@@ -1578,12 +1578,12 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=Tr
     calfactor = 1.5  # more time for Pointing/Focus
     if timeout=='default':
         default_lfatimeout = 90  # seconds for LFA KID calibrations
-        lfatimeouts = [default_lfatimeout, default_lfatimeout*calfactor]  # more time for Pointing/Focus
+        lfatimeouts = [default_lfatimeout, int(default_lfatimeout*calfactor)]  # more time for Pointing/Focus
     else:
-        lfatimeouts = [timeout, timeout*calfactor]  # more time for Pointing/Focus
+        lfatimeouts = [timeout, int(timeout*calfactor)]  # more time for Pointing/Focus
 
     # HFA timeout computations
-    hfatimeouts = [lfatimeouts[0]*3, lfatimeouts[1]*3]  # 3x time for HFA (3x KIDs in HFA)
+    hfatimeouts = [int(lfatimeouts[0]*3), int(lfatimeouts[1]*3)]  # 3x time for HFA (3x KIDs in HFA)
 
     # Initialize figure and assign to global variable
     if doPlot:
