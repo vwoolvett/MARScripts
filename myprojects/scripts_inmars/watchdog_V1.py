@@ -590,8 +590,6 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
 
     if noise_corrupted:
         message += "Info: some chains do not have noise trace analysis.\n"
-    if OK:
-        message += "\n\nInfo: Array is 100% operational!"
 
     message = message.strip('\n')
     messagewarnings = messagewarnings.strip('\n')
@@ -603,6 +601,9 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
 
     if len(messagewarnings)>0:
         message += '\n\n' + messagewarnings
+
+    if OK:
+        message += "\n\nInfo: Array is 100% operational!"
 
     return message, resultcolor
 
@@ -679,9 +680,6 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
         if Response<2.0:
             messagewarnings += "Warning: %s-%i has low responsivity, %.1f kHz/K\n"%(fe,chain,Response)
             OK=False
-    
-    if OK:
-        message += "\n\nInfo: Array is responding well to wire!"
 
     message = message.strip('\n')
     messagewarnings = messagewarnings.strip('\n')
@@ -693,6 +691,9 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
 
     if len(messagewarnings)>0:
         message += '\n\n' + messagewarnings
+
+    if OK:
+        message += "\n\nInfo: Array is responding well to wire!"
     
     return message, resultcolor
 
