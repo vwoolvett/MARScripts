@@ -590,20 +590,19 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
 
     if noise_corrupted:
         message += "Info: some chains do not have noise trace analysis.\n"
-    if message[-2:] == '\n':
-        message = message[:-2]
     if OK:
         message += "\n\nInfo: Array is 100% operational!"
 
-    if len(messagewarnings)>0:
-        if messagewarnings[-2:] == '\n':
-            messagewarnings = messagewarnings[:-2]
-        message += '\n\n' + messagewarnings
+    message = message.strip('\n')
+    messagewarnings = messagewarnings.strip('\n')
 
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
     myheader  = 'Reduction of Fsweep %s (%s) %s!'%(scan, fe, status)
     message = myheader + '\n\n' + message
+
+    if len(messagewarnings)>0:
+        message += '\n\n' + messagewarnings
 
     return message, resultcolor
 
@@ -681,20 +680,19 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
             messagewarnings += "Warning: %s-%i has low responsivity, %.1f kHz/K\n"%(fe,chain,Response)
             OK=False
     
-    if message[-2:] == '\n':
-        message = message[:-2]
     if OK:
         message += "\n\nInfo: Array is responding well to wire!"
 
-    if len(messagewarnings)>0:
-        if messagewarnings[-2:] == '\n':
-            messagewarnings = messagewarnings[:-2]
-        message += '\n\n' + messagewarnings
+    message = message.strip('\n')
+    messagewarnings = messagewarnings.strip('\n')
 
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
     myheader = 'Reduction of WireScan %s (%s) %s!'%(scan, fe, status)
     message = myheader + '\n\n' + message
+
+    if len(messagewarnings)>0:
+        message += '\n\n' + messagewarnings
     
     return message, resultcolor
 
