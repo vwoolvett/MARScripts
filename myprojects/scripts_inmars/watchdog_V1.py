@@ -326,18 +326,14 @@ def __watchdog_read_blacklist(fe='LFA', returnDict=False):
                 timeout = line_split[3].strip()
                 error = line_split[4].strip()
                 errordesc = ','.join(line_split[5:]).strip()
-
                 blacklistdict[calscan] = {'scan':calscan,
                                           'fe':calscanfe,
                                           'type':calscantype,
                                           'timeout':timeout,
                                           'error':error,
-                                          'errordescription':errordesc
-                                          }
-
+                                          'errordescription':errordesc}
     if returnDict:
         return blacklistdict
-
     else:
         blacklist = [blacklisted for blacklisted in blacklistdict.keys()]
         blacklist.sort()
@@ -370,29 +366,26 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
     blacklist = __watchdog_read_blacklist(fe=fe)
 
     if scan not in blacklist:
+        if type(error)==str:
+            errorstr = 'Error is only a string, no description available'
+        else:
+            errorstr = type(error).__name__
+            errordesc = error.message
+            # If the message is empty, use the string representation of
+            # the error
+            if errordesc == '':
+                errordesc = str(error)
+                # For timeout errors, remove single quotes from the string
+                if 'timed out' in errordesc:
+                    errordesc = errordesc.strip("'")
+        caltype2write = caltype.ljust(15)
+        timeout = str(int(timeout)).ljust(7)
+        errorstr = errorstr.ljust(25)
         with open('./.watchdog/watchdog_blacklist.csv', 'a') as f:
-            if type(error)==str:
-                errorstr = 'Error is only a string, no description available'
-            else:
-                errorstr = type(error).__name__
-                errordesc = error.message
-                # If the message is empty, use the string representation of
-                # the error
-                if errordesc == '':
-                    errordesc = str(error)
-                    # For timeout errors, remove single quotes from the string
-                    if 'timed out' in errordesc:
-                        errordesc = errordesc.strip("'")
-            
-            caltype2write = caltype.ljust(15)
-            timeout = str(int(timeout)).ljust(7)
-            errorstr = errorstr.ljust(25)
-
             f.write("  %s, %s, %s, %s, %s, %s\n"%(scan, fe, caltype2write,
                                                   timeout, errorstr,
                                                   errordesc))
             f.close()
-
 
 
 
@@ -446,15 +439,11 @@ def __watchdog_read_donelist(fe='LFA', returnDict=False):
                 calscan = int(line_split[0].strip())
                 calscanfe = line_split[1].strip()
                 calscantype = line_split[2].strip()
-
                 donelistdict[calscan] = {'scan':calscan,
                                           'fe':calscanfe,
-                                          'type':calscantype
-                                          }
-
+                                          'type':calscantype}
     if returnDict:
         return donelistdict
-
     else:
         donelist = [done for done in donelistdict.keys()]
         donelist.sort()
@@ -513,7 +502,7 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
     nrvalid = len(kids_withcal.keys())
 
     # initiate message
-    message = 'Dictionary contains %i KIDs (%i with phi2dF calibration)'%\
+    message = 'Dictionary contains %i KIDs (%i with phi2dF calibration)\n'%\
               (nrkids, nrvalid)
 
     # initiate warnings
@@ -524,10 +513,10 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
     load=fD[tone_list[0]]['load']
     T_sky = fD[tone_list[0]]['T_sky'] 
     if 'SKY' not in load.upper():
-        message += "\nInfo: fsweep on %s"%load
+        message += "Info: fsweep on %s\n"%load
     else:
         if T_sky>200:
-            message += "\nInfo: T_sky is %i K!"%T_sky
+            message += "Info: T_sky is %i K!\n"%T_sky
 
     # loop over chains
     noise_corrupted=False
@@ -558,14 +547,14 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
                 noise.append(tone['KID_amp_noise'] - KID_power)
 
         if len(power) ==0:
-            messagewarnings += "\nWarning: %s-%i has no valid KIDs"%(fe,chain)
+            messagewarnings += "Warning: %s-%i has no valid KIDs\n"%(fe,chain)
             OK=False 
             continue  # skip to next chain
 
         if len(power)<(N_kids/2):
-            messagewarnings += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,
+            messagewarnings += "Warning: %s-%i has only %i KIDs\n"%(fe,chain,
                                                                     len(power))
-            OK=False
+            OK=False  # DIFFERENT FROM ArrayDiag
 
         if np.isnan(noise).all():
             noise_corrupted=True  
@@ -573,7 +562,7 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
         else:  
             Noise = np.nanmedian(noise)
             if Noise>-90:
-                messagewarnings += "\nWarning: %s-%i has high noise level, %.1f dBc/Hz"%(fe,chain,Noise)
+                messagewarnings += "Warning: %s-%i has high noise level, %.1f dBc/Hz\n"%(fe,chain,Noise)
                 OK=False
 
         # calculate per-chain medians
@@ -582,32 +571,33 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
         Power = np.nanmedian(power)
         Responsivity = np.nanmedian(responsivity)
 
-        message += "\nInfo: %s-%i has a median responsivity of %.1f rad/MHz"%(fe,chain,Responsivity)
+        message += "Info: %s-%i has a median responsivity of %.1f rad/MHz\n"%(fe,chain,Responsivity)
 
         if Power<-60:
-            messagewarnings += "\nWarning: %s-%i has low power signals, %.1f dBm"%(fe,chain,Power)
+            messagewarnings += "Warning: %s-%i has low power signals, %.1f dBm\n"%(fe,chain,Power)
             OK=False 
         elif T_sky<120 and Depth>-2:
-            messagewarnings += "\nWarning: %s-%i has shallow resonances, %.1f dB"%(fe,chain,Depth)
+            messagewarnings += "Warning: %s-%i has shallow resonances, %.1f dB\n"%(fe,chain,Depth)
             OK=False 
         elif T_sky<160 and Depth>-1.5:
-            messagewarnings += "\nWarning: %s-%i has shallow resonances, %.1f dB"%(fe,chain,Depth)
+            messagewarnings += "Warning: %s-%i has shallow resonances, %.1f dB\n"%(fe,chain,Depth)
             OK=False 
         elif np.abs(Placement)>81:
-            messagewarnings += "\nWarning: %s-%i: tones are not in resonance, Delta frequency is %i KHz"%(fe,chain,Placement)
+            messagewarnings += "Warning: %s-%i: tones are not in resonance, Delta frequency is %i KHz\n"%(fe,chain,Placement)
             OK=False 
         else:
             pass
 
     if noise_corrupted:
-        message += "\nInfo: some chains do not have noise trace analysis."
+        message += "Info: some chains do not have noise trace analysis.\n"
     if OK:
-        message += "\n\nInfo: Array is 100% operational!"
+        message += "\nInfo: Array is 100% operational!"
 
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
     myheader  = 'Reduction of Fsweep %s (%s) %s!'%(scan, fe, status)
     message = myheader + '\n\n' + message
+
     if len(messagewarnings)>0:
         message += '\n' + messagewarnings
 
@@ -624,8 +614,8 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
     medianNET = np.nanmedian([wD[kid]['NET'] for kid in kid_list])
 
     # initiate message
-    message = 'Dictionary contains %i KIDs. Median NET: %.1f mK sqrt(s).'\
-              %(nrkids, medianNET)
+    message = 'Dictionary contains %i KIDs. Median NET: %.1f mK sqrt(s).\n'%\
+              (nrkids, medianNET)
     
     # initiate warnings
     messagewarnings = ''
@@ -635,7 +625,7 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
     T_cabin_C=wD[kid_list[0]]['T_cabin_C']
     T_sky = wD[kid_list[0]]['T_sky'] 
     if T_sky>200:
-        message += "\nInfo: T_sky is %i K!"%T_sky
+        message += "Info: T_sky is %i K!\n"%T_sky
 
     # loop over chains
     OK=True
@@ -657,12 +647,12 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
                 response.append(tone['response'])
 
         if len(power)==0:
-            messagewarnings += "\nWarning: %s-%i has no valid KIDs"%(fe,chain)
+            messagewarnings += "Warning: %s-%i has no valid KIDs\n"%(fe,chain)
             OK=False 
             continue
 
         if len(power)<(N_kids/2):
-            messagewarnings += "\nWarning: %s-%i has only %i KIDs"%(fe,chain,
+            messagewarnings += "Warning: %s-%i has only %i KIDs\n"%(fe,chain,
                                                                     len(power))
             OK=False
 
@@ -672,23 +662,23 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
         Net = np.nanmedian(net)
         Response = np.nanmedian(response)
 
-        message += "\nInfo: %s-%i median NET of %.1f mK sqrt(s)"%(fe,chain,Net)
+        message += "Info: %s-%i median NET of %.1f mK sqrt(s)\n"%(fe,chain,Net)
 
         if Power<-60:
-            messagewarnings += "\nWarning: %s-%i has low power signals, %.1f dBm"%(fe,chain,Power)
+            messagewarnings += "Warning: %s-%i has low power signals, %.1f dBm\n"%(fe,chain,Power)
             OK=False
         if Ellipticity>1.5:
-            messagewarnings += "\nWarning: %s-%i has high ellipticity, %.1f"%(fe,chain,Ellipticity)
+            messagewarnings += "Warning: %s-%i has high ellipticity, %.1f\n"%(fe,chain,Ellipticity)
             OK=False
         if Net>5:
-            messagewarnings += "\nWarning: %s-%i has high NET, %.1f mK sqrt(s)"%(fe,chain,Net)
+            messagewarnings += "Warning: %s-%i has high NET, %.1f mK sqrt(s)\n"%(fe,chain,Net)
             OK=False
         if Response<2.0:
-            messagewarnings += "\nWarning: %s-%i has low responsivity, %.1f kHz/K"%(fe,chain,Response)
+            messagewarnings += "Warning: %s-%i has low responsivity, %.1f kHz/K\n"%(fe,chain,Response)
             OK=False
 
     if OK:
-        message += "\n\nInfo: Array is responding well to wire!"
+        message += "\nInfo: Array is responding well to wire!"
 
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
