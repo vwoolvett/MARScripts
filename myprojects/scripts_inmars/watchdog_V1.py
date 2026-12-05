@@ -1649,10 +1649,10 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=Tr
     if loop==True:
         info('Checking back in 5 seconds...')
         time_0 = time.time()
-        print('')
-        print('')
-        print('')
         while True:
             time_current = time.time()
             if time_current - time_0 > 5:  # at least 5 seconds
+                print('')
+                print('')
+                print('')
                 watchdog(mode=mode, loop=True, doTelCals=doTelCals, timeout=timeout, doPlot=doPlot, skipall=skipall, firstloop=firstloop)
