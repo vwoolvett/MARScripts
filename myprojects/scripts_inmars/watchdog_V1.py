@@ -599,6 +599,8 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
     message = myheader + '\n\n' + message
 
     if len(messagewarnings)>0:
+        if messagewarnings[-2:] == '\n':
+            messagewarnings = messagewarnings[:-2]
         message += '\n' + messagewarnings
 
     return message, resultcolor
@@ -686,7 +688,9 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
     message = myheader + '\n\n' + message
 
     if len(messagewarnings)>0:
-            message += '\n' + messagewarnings
+        if messagewarnings[-2:] == '\n':
+            messagewarnings = messagewarnings[:-2]
+        message += '\n' + messagewarnings
     
     return message, resultcolor
 
