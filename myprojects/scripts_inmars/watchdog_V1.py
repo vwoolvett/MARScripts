@@ -1,5 +1,5 @@
 # Module to find and reduce calibrations upon new scan arrival for watchdog
-# at APEX. Main function to use is __watchdog_run()
+# at APEX. Main function to use is watchdog()
 
 # Initialize watchdog variables
 __watchdog_MPL_figure = None
