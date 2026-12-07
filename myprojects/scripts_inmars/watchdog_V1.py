@@ -267,6 +267,7 @@ def __watchdog_openPGP():
         DeviceHandler.openDev()
     elif len(DeviceHandler.DevList)>1:
         __watchdog_closePGP()
+        DeviceHandler.openDev()
     else:
         DeviceHandler.selectDev(1)
     
