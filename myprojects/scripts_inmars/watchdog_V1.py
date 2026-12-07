@@ -345,6 +345,8 @@ def __watchdog_read_blacklist(fe='LFA', returnDict=False):
         blacklistdict = {}
         lines = f.readlines()
         for line in lines:
+            if len(line)==0:  # skip empty lines
+                continue
             line_split = line.split(',')
             if line[0] != '#' and str.upper(line_split[1].strip())==fe:
                 calscan = int(line_split[0].strip())
@@ -467,6 +469,8 @@ def __watchdog_read_donelist(fe='LFA', returnDict=False):
         donelistdict = {}
         lines = f.readlines()
         for line in lines:
+            if len(line)==0:  # skip empty lines
+                continue
             line_split = line.split(',')
             if line[0] != '#' and str.upper(line_split[1].strip())==fe:
                 calscan = int(line_split[0].strip())
