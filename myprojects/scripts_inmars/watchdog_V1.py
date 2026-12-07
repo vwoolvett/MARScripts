@@ -864,6 +864,7 @@ def __watchdog_checkflux(source, fe='LFA'):
     return result
 
 
+
 def __watchdog_findCalScans(fe='LFA', verbose=False):
     """ 
     Reads Obslogs and finds all calibration scans for chosen frontend
@@ -1007,7 +1008,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                     and 'OK' in status:
 
                     # and is finished and not in blacklist and not already reduced,
-                    # thenconsider it
+                    # then consider it
                     if '-999' not in duration and scan_int not in blacklist\
                         and scan_int not in donelist:
                         message += 'SCAN CONSIDERED'.ljust(15) + ' | '
@@ -1087,7 +1088,9 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
     for fsweep in fsweep_list:
         temp.signal(temp.SIGALRM, __watchdog_timeout_handler)
         try:
+            # start alarm for timeout
             temp.alarm(timeout)
+
             # check reduction exists
             reductionexists = os.path.exists('CalFiles/fsweep_%s_%s.csv'%(fsweep, fe))
             starttext  = 'Now processing Fsweep %s (%s):'%(fsweep, fe)
@@ -1097,16 +1100,30 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
             if reductionexists==False:
                 # close PGP if opened by Pointing/Focus
                 __watchdog_closePGP()
+
+                # print start text
                 __watchdog_announce(starttext)
+
+                # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+
+                # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise NotKIDCalError('scan does not exist or is not an Fsweep')
                 reduceFsweep(fsweep, fe=fe)
+
+                # stop alarm if worked
                 temp.alarm(0)
+
+                # evaluate calibration
                 resulttext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
+
+                # print result text
                 __watchdog_announce(resulttext)
+
+                # display result text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
@@ -1119,16 +1136,30 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
             elif reductionexists==True and overwrite==True:
                 # close PGP if opened by Pointing/Focus
                 __watchdog_closePGP()
+
+                # print start text
                 __watchdog_announce(starttext, skip='above')
+
+                # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+
+                # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
                     raise NotKIDCalError('scan does not exist or is not an Fsweep')
                 reduceFsweep(fsweep, fe=fe, overwrite=True)
+
+                # stop alarm if worked
                 temp.alarm(0)
+
+                # evaluate calibration
                 resulttext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
+
+                # print result text
                 __watchdog_announce(resulttext)
+
+                # display result text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
@@ -1145,19 +1176,6 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
         except KeyboardInterrupt:
             temp.alarm(0)
             raise KeyboardInterrupt
-
-        #except AssertionError:
-        #    temp.alarm(0)
-        #    errorstr  = 'Reduction of Fsweep %i (%s) failed!'%(fsweep, fe)
-        #    errorstr += '\n\nException was: \nNotFsweep: scan does not exist or is not an Fsweep'
-        #    errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(fsweep, fe)
-        #    __watchdog_announce(errorstr)
-        #    __watchdog_write_to_blacklist(fsweep,fe,'Fsweep','NotFsweep',0)
-        #    if doPlot and fig is not None:
-        #        __watchdog_figure_ensure()
-        #        __watchdog_figure_flash(fig=fig, text=errorstr , flashcolor='red')
-        #    # scan blankspace
-        #    print('\n\n\n')
         
         except TimeoutError as e:
             temp.alarm(0)
@@ -1195,6 +1213,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 print('\n\n\n')
         
         finally:
+            # stop alarm in case it was not stopped
             temp.alarm(0)
 
     if already_reduced==total:
@@ -1217,7 +1236,9 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
     for wscan in wscan_list:
         temp.signal(temp.SIGALRM, __watchdog_timeout_handler)
         try:
+            # start alarm for timeout
             temp.alarm(timeout)
+
             # check reduction exists
             reductionexists = os.path.exists('CalFiles/beam_scanner_%s_%s.csv'%(wscan, fe))
             starttext  = 'Now processing WireScan %s (%s):'%(wscan, fe)
@@ -1227,16 +1248,30 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
             if reductionexists==False:
                 # close PGP if opened by Pointing/Focus
                 __watchdog_closePGP()
+
+                # print start text
                 __watchdog_announce(starttext)
+
+                # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+
+                # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise NotKIDCalError('scan does not exist or is not a WireScan')
                 reduceWireScan(wscan, fe=fe, doPlot=False, fig=fig)
+
+                # stop alarm if worked
                 temp.alarm(0)
+
+                # evaluate calibration
                 resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+
+                # print result text
                 __watchdog_announce(resulttext)
+
+                # display result text and wirescan plot in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
@@ -1252,16 +1287,30 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
             if reductionexists==True and overwrite==True:
                 # close PGP if opened by Pointing/Focus
                 __watchdog_closePGP()
+
+                # print start text
                 __watchdog_announce(starttext)
+
+                # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+
+                # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
                     raise NotKIDCalError('scan does not exist or is not a WireScan')
                 reduceWireScan(wscan, fe=fe, overwrite=True, doPlot=False, fig=fig)
+
+                # stop alarm if worked
                 temp.alarm(0)
+
+                # evaluate calibration
                 resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+
+                # print result text
                 __watchdog_announce(resulttext)
+
+                # display result text and wirescan plot in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
@@ -1281,19 +1330,6 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
         except KeyboardInterrupt:
             temp.alarm(0)
             raise KeyboardInterrupt
-
-        #except AssertionError:
-        #    temp.alarm(0)
-        #    errorstr  = 'Reduction of WireScan %i (%s) failed!'%(wscan, fe)
-        #    errorstr += '\n\nException was: \nNotWireScan: scan does not exist or is not a WireScan'
-        #    errorstr += '\n\nWriting scan %i (%s) to blacklist...'%(wscan, fe)
-        #    __watchdog_announce(errorstr)
-        #    __watchdog_write_to_blacklist(wscan,fe,'WireScan','NotWireScan',0)
-        #    if doPlot and fig is not None:
-        #        __watchdog_figure_ensure()
-        #        __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
-        #    # scan blankspace
-        #    print('\n\n\n')
 
         except TimeoutError as e:
             temp.alarm(0)
@@ -1349,24 +1385,21 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
     total = len(pointing_list)
     already_reduced = 0
 
-    # Iterate over wscan list
+    # Iterate over pointing list
     for pointing in pointing_list:
         temp.signal(temp.SIGALRM, __watchdog_timeout_handler)
+
+        # Determine if it has tabulated flux
         hasflux = pointing_dict[pointing]['hasflux']
         hasfluxtext = '\n\nHas tabulated flux: using redcal()' if hasflux else \
                       '\n\nLacks tabulated flux: using redpnt()'
+        starttext  = 'Now processing Pointing %s (%s) on %s:'%(pointing, fe, pointing_dict[pointing]['source'])
+        starttext += hasfluxtext
+        starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
+        
         try:
+            # start alarm for timeout
             temp.alarm(timeout)
-            starttext  = 'Now processing Pointing %s (%s) on %s:'%(pointing, fe, pointing_dict[pointing]['source'])
-            starttext += hasfluxtext
-            starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
-
-            # there's no calfile or overwriting here, just announce.
-            # Telescope calibrations already seen are not in pointing_list
-            __watchdog_announce(starttext)
-
-            # Open PGP if closed by Fsweep/WireScan
-            __watchdog_openPGP()
 
             # Working skipall
             if skipall:
@@ -1374,24 +1407,43 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
 
             # Normal reduction
             else:
+                # Open PGP if closed by Fsweep/WireScan
+                __watchdog_openPGP()
+
+                # print start text
+                __watchdog_announce(starttext)
+
+                # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+
+                # reduce pointing with redcal or redpnt depending on flux availability
                 if hasflux:
                     redcal(pointing, fe=fe)
                 else:
                     redpnt(pointing, fe=fe)
+
+                # stop alarm if worked
                 temp.alarm(0)
+
+                # evaluate calibration
                 resulttext, resultcolor = __watchdog_evaluate_calibration(pointing, fe=fe, isPointing=True)
+
+                # print result text
                 __watchdog_announce(resulttext)
+
+                # write to donelist
                 __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
+
+                # display result text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
 
-            # scan blankspace
-            print('\n\n\n')
+                # scan blankspace
+                print('\n\n\n')
 
         # if failed, write to blacklist unless CTRL+C
         except KeyboardInterrupt:
@@ -1415,7 +1467,6 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
 
         except Exception as e:
             temp.alarm(0)
-
             errorstr  = 'Reduction of Pointing %i (%s) failed!'%(pointing, fe)
             exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
             errorstr += '\n\nException was: \n%s'%exceptstr
@@ -1429,6 +1480,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
             print('\n\n\n')
 
         finally:
+            # stop alarm in case it was not stopped
             temp.alarm(0)
 
     if already_reduced==total:
@@ -1447,23 +1499,20 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
     total = len(focus_list)
     already_reduced = 0
 
-    # Iterate over wscan list
+    # Iterate over focus list
     for focus in focus_list:
         temp.signal(temp.SIGALRM, __watchdog_timeout_handler)
+
+        # Determine focus direction
         direction = focus_dict[focus]['direction']
         directiontext = '\n\nFocus direction: %s'%direction
+        starttext  = 'Now processing Focus %s (%s) on %s:'%(focus, fe, focus_dict[focus]['source'])
+        starttext += directiontext
+        starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
+        
         try:
+            # start alarm for timeout
             temp.alarm(timeout)
-            starttext  = 'Now processing Focus %s (%s) on %s:'%(focus, fe, focus_dict[focus]['source'])
-            starttext += directiontext
-            starttext += '\n\nTimeout in %i seconds, be patient...'%timeout
-
-            # there's no calfile or overwriting here, just announce.
-            # Telescope calibrations already seen are not in focus_list
-            __watchdog_announce(starttext)
-
-            # Open PGP if closed by Fsweep/WireScan
-            __watchdog_openPGP()
 
             # Working skipall
             if skipall:
@@ -1471,21 +1520,40 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
 
             # Normal reduction
             else:
+                # Open PGP if closed by Fsweep/WireScan
+                __watchdog_openPGP()
+
+                # print start text
+                __watchdog_announce(starttext)
+
+                # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+
+                # reduce focus with redmfoc
                 redmfoc(focus, fe=fe)
+
+                # stop alarm if worked
                 temp.alarm(0)
+
+                # evaluate calibration
                 resulttext, resultcolor = __watchdog_evaluate_calibration(focus, fe=fe, isPointing=False)
+
+                # print result text
                 __watchdog_announce(resulttext)
+
+                # write to donelist
                 __watchdog_write_to_donelist(focus, fe=fe, caltype='Focus-%s'%direction)
+
+                # display result text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
 
-            # scan blankspace
-            print('\n\n\n')
+                # scan blankspace
+                print('\n\n\n')
 
         # if failed, write to blacklist unless CTRL+C
         except KeyboardInterrupt:
@@ -1509,7 +1577,6 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
 
         except Exception as e:
             temp.alarm(0)
-
             errorstr  = 'Reduction of Focus %i (%s) failed!'%(focus, fe)
             exceptstr = type(e).__name__ + ': ' + (str(e)[:60] + ' ...' if len(str(e))>60 else str(e))
             errorstr += '\n\nException was: \n%s'%exceptstr
@@ -1523,6 +1590,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
             print('\n\n\n')
 
         finally:
+            # stop alarm in case it was not stopped
             temp.alarm(0)
 
     if already_reduced==total:
