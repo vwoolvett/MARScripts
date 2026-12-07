@@ -6,6 +6,8 @@ __watchdog_MPL_figure = None
 
 
 
+
+
 # =============================================================================
 # Printing functions
 # =============================================================================
@@ -44,6 +46,8 @@ def __watchdog_printlogo():
 ====================================================                                                    
     """
     print(watchdog_logo)
+
+
 
 
 
@@ -93,6 +97,8 @@ def __watchdog_announce(text, delimiter='=', skip=None):
 
 
 
+
+
 # =============================================================================
 # Timeout handler and NotKIDCalError Exception
 # =============================================================================
@@ -101,8 +107,12 @@ def __watchdog_timeout_handler(signum, frame):
 
 
 
+
+
 class NotKIDCalError(Exception):
     pass
+
+
 
 
 
@@ -140,6 +150,8 @@ def __watchdog_figure_ensure():
 
 
 
+
+
 def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
     """
     Updates global MPL figure for watchdog
@@ -153,6 +165,8 @@ def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
     fig.canvas.draw()
     fig.canvas.flush_events()
     plt.pause(pausetime)
+
+
 
 
 
@@ -210,6 +224,8 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
 
 
 
+
+
 def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20,
                            facecolor='green', duration=10, backtoblack=True):
     """
@@ -253,6 +269,8 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20,
 
 
 
+
+
 # =============================================================================
 # PGP figure functions
 # =============================================================================
@@ -260,6 +278,10 @@ def __watchdog_closePGP():
     """ Closes all PGPlot windows, if any """
     if len(DeviceHandler.DevList)>0:
         DeviceHandler.closeDev('all')
+
+
+
+
 
 def __watchdog_openPGP():
     """ Opens a PGPlot window in device 1, or selects it if available"""
@@ -271,6 +293,8 @@ def __watchdog_openPGP():
     else:
         DeviceHandler.selectDev(1)
     
+
+
 
 
 # =============================================================================
@@ -294,6 +318,8 @@ def __watchdog_check_blacklist():
         with open('./.watchdog/watchdog_blacklist.csv', 'w') as f:
             f.write(header)
             f.close()
+
+
 
 
 
@@ -339,6 +365,8 @@ def __watchdog_read_blacklist(fe='LFA', returnDict=False):
         blacklist = [blacklisted for blacklisted in blacklistdict.keys()]
         blacklist.sort()
         return blacklist
+
+
 
 
 
@@ -390,6 +418,8 @@ def __watchdog_write_to_blacklist(scan, fe, caltype, error, timeout=0):
 
 
 
+
+
 # =============================================================================
 # donelist functions
 # =============================================================================
@@ -410,6 +440,8 @@ def __watchdog_check_donelist():
         with open('./.watchdog/watchdog_donelist.csv', 'w') as f:
             f.write(header)
             f.close()
+
+
 
 
 
@@ -452,6 +484,8 @@ def __watchdog_read_donelist(fe='LFA', returnDict=False):
 
 
 
+
+
 def __watchdog_write_to_donelist(scan, fe, caltype):
     """
     Writes scan with all required info into donelist
@@ -476,6 +510,8 @@ def __watchdog_write_to_donelist(scan, fe, caltype):
         with open('./.watchdog/watchdog_donelist.csv', 'a') as f:
             f.write("  %s, %s, %s\n"%(scan, fe, caltype))
             f.close()
+
+
 
 
 
@@ -610,6 +646,8 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
 
 
 
+
+
 def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
     """ Auxiliary function for text generation """
     wD = reduceWireScan(scan, fe=fe, doReturn=True, doPlot=False)
@@ -700,6 +738,8 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
 
 
 
+
+
 def __watchdog_evaluate_Pointing(scan, fe='LFA', warningcolor='yellow'):
     """ Auxiliary function for text generation """
 
@@ -724,6 +764,8 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', warningcolor='yellow'):
 
 
 
+
+
 def __watchdog_evaluate_Focus(scan, fe='LFA', warningcolor='yellow'):
     """ Auxiliary function for text generation """
 
@@ -745,6 +787,8 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', warningcolor='yellow'):
             message += '\n' + messagewarnings
     
     return message, resultcolor
+
+
 
 
 
@@ -779,6 +823,8 @@ def __watchdog_evaluate_calibration(scan, fe='LFA', isPointing=False):
     if iskidcal==False and isPointing==False:
         text, color = __watchdog_evaluate_Focus(scan, fe=fe)
         return text, color
+
+
 
 
 
@@ -832,6 +878,8 @@ def __watchdog_read_scitargets(returnDict=False):
 
 
 
+
+
 def __watchdog_checkflux(source, fe='LFA'):
     """ 
     Checks if a source has a tabulated flux for the selected frontend, same
@@ -862,6 +910,8 @@ def __watchdog_checkflux(source, fe='LFA'):
                 result = True
 
     return result
+
+
 
 
 
@@ -1070,6 +1120,8 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
     
 
 
+
+
 # =============================================================================
 # List/Dictionary-reducing functions
 # =============================================================================
@@ -1218,6 +1270,8 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
 
     if already_reduced==total:
         info('No new Fsweeps to reduce.')
+
+
 
 
 
@@ -1374,6 +1428,8 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
 
 
 
+
+
 def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
     import signal as temp
     fe = str.upper(fe)
@@ -1488,6 +1544,8 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
 
 
 
+
+
 def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
     import signal as temp
     fe = str.upper(fe)
@@ -1595,6 +1653,8 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
 
     if already_reduced==total:
         info('No new Foci to reduce.')
+
+
 
 
 
