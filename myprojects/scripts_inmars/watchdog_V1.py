@@ -347,20 +347,21 @@ def __watchdog_read_blacklist(fe='LFA', returnDict=False):
         for line in lines:
             if len(line)==0:  # skip empty lines
                 continue
-            line_split = line.split(',')
-            if line[0] != '#' and str.upper(line_split[1].strip())==fe:
-                calscan = int(line_split[0].strip())
-                calscanfe = line_split[1].strip()
-                calscantype = line_split[2].strip()
-                timeout = line_split[3].strip()
-                error = line_split[4].strip()
-                errordesc = ','.join(line_split[5:]).strip()
-                blacklistdict[calscan] = {'scan':calscan,
-                                          'fe':calscanfe,
-                                          'type':calscantype,
-                                          'timeout':timeout,
-                                          'error':error,
-                                          'errordescription':errordesc}
+            else:
+                line_split = line.split(',')
+                if line[0] != '#' and str.upper(line_split[1].strip())==fe:
+                    calscan = int(line_split[0].strip())
+                    calscanfe = line_split[1].strip()
+                    calscantype = line_split[2].strip()
+                    timeout = line_split[3].strip()
+                    error = line_split[4].strip()
+                    errordesc = ','.join(line_split[5:]).strip()
+                    blacklistdict[calscan] = {'scan':calscan,
+                                              'fe':calscanfe,
+                                              'type':calscantype,
+                                              'timeout':timeout,
+                                              'error':error,
+                                              'errordescription':errordesc}
     if returnDict:
         return blacklistdict
     else:
@@ -471,14 +472,15 @@ def __watchdog_read_donelist(fe='LFA', returnDict=False):
         for line in lines:
             if len(line)==0:  # skip empty lines
                 continue
-            line_split = line.split(',')
-            if line[0] != '#' and str.upper(line_split[1].strip())==fe:
-                calscan = int(line_split[0].strip())
-                calscanfe = line_split[1].strip()
-                calscantype = line_split[2].strip()
-                donelistdict[calscan] = {'scan':calscan,
-                                          'fe':calscanfe,
-                                          'type':calscantype}
+            else:
+                line_split = line.split(',')
+                if line[0] != '#' and str.upper(line_split[1].strip())==fe:
+                    calscan = int(line_split[0].strip())
+                    calscanfe = line_split[1].strip()
+                    calscantype = line_split[2].strip()
+                    donelistdict[calscan] = {'scan':calscan,
+                                             'fe':calscanfe,
+                                             'type':calscantype}
     if returnDict:
         return donelistdict
     else:
