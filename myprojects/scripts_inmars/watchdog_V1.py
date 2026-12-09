@@ -11,7 +11,14 @@ __watchdog_MPL_figure = None
 # =============================================================================
 # Printing functions
 # =============================================================================
-def __watchdog_printlogo():
+def __watchdog_returnlogo(skip=None):
+    """
+    Returns the logo for print/figure
+
+    @param skip: None, 'above', 'below', or 'both', adds 1 line spacing
+    @type skip: None or str
+    @returns: watchdog logo string
+    """
     watchdog_logo = \
     """
 ====================================================
@@ -45,6 +52,20 @@ def __watchdog_printlogo():
 |__/|__/_/  |_/_/  \____/_/ /_/_____/\____/\____/  
 ====================================================                                                    
     """
+    if skip != None:
+        if str.upper(skip) in ['ABOVE', 'BOTH']:
+            watchdog_logo = '\n' + watchdog_logo
+        if str.upper(skip) in ['ABOVE', 'BOTH']:
+            watchdog_logo += '\n'
+    return watchdog_logo
+
+
+
+
+
+def __watchdog_printlogo():
+    """ Prints the logo """
+    watchdog_logo = __watchdog_returnlogo()
     print(watchdog_logo)
 
 
@@ -1165,7 +1186,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
 
                 # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
@@ -1201,7 +1222,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
 
                 # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
@@ -1315,7 +1336,7 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
 
                 # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
@@ -1354,7 +1375,7 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
 
                 # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
@@ -1478,7 +1499,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
 
                 # reduce pointing with redcal or redpnt depending on flux availability
                 if hasflux:
@@ -1593,7 +1614,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext, flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
 
                 # reduce focus with redmfoc
                 redmfoc(focus, fe=fe)
