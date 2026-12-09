@@ -226,7 +226,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
         boxstyle='square,pad=0.3'
     )
 
-    myfontdict = fontdict={'fontsize':fontsize, 'family': 'Liberation Mono'}
+    myfontdict = fontdict={'fontsize':fontsize, 'family': 'monospace'}
 
     frames = np.arange(n_flashes)
     for frame in frames:
@@ -283,7 +283,7 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
         boxstyle='square,pad=0.3'
     )
 
-    myfontdict = fontdict={'fontsize':fontsize, 'family': 'Liberation Mono'}
+    myfontdict = fontdict={'fontsize':fontsize, 'family': 'monospace'}
 
     fig.clf()
     fig.set_facecolor(facecolor)
@@ -1196,7 +1196,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=True, fontsize=10, flashcolor='cyan')
+                                            centertext=False, fontsize=10, flashcolor='cyan')
 
                 # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
@@ -1233,7 +1233,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=True, fontsize=10, flashcolor='cyan')
+                                            centertext=False, fontsize=10, flashcolor='cyan')
 
                 # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
@@ -1348,7 +1348,7 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=True, fontsize=10, flashcolor='cyan')
+                                            centertext=False, fontsize=10, flashcolor='cyan')
 
                 # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
@@ -1388,7 +1388,7 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=True, fontsize=10, flashcolor='cyan')
+                                            centertext=False, fontsize=10, flashcolor='cyan')
 
                 # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
@@ -1513,7 +1513,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=True, fontsize=10, flashcolor='cyan')
+                                            centertext=False, fontsize=10, flashcolor='cyan')
 
                 # reduce pointing with redcal or redpnt depending on flux availability
                 if hasflux:
@@ -1629,7 +1629,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=True, fontsize=10, flashcolor='cyan')
+                                            centertext=False, fontsize=10, flashcolor='cyan')
 
                 # reduce focus with redmfoc
                 redmfoc(focus, fe=fe)
