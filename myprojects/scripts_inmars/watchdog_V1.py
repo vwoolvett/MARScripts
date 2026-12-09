@@ -191,7 +191,7 @@ def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
 
 
 
-def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
+def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
                             flashcolor='green', offcolor='black', n_flashes=5,
                             flashtime=0.5, backtoblack=True):
     """
@@ -225,6 +225,8 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
         boxstyle='square,pad=0.3'
     )
 
+    myfontdict = fontdict={'fontsize':fontsize, 'family': 'monospace'}
+
     frames = np.arange(n_flashes)
     for frame in frames:
         if frame % 2 == 0:
@@ -234,10 +236,9 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
         fig.clf()
         fig.set_facecolor(color)
         if text!='':
-            txt = fig.text(0.5, 0.5, text, bbox=bbox,
-                           fontdict={'fontsize':fontsize},
+            txt = fig.text(0.5, 0.5, text, bbox=bbox, fontdict=myfontdict,
                            ha='center', va='center', color='white')
-            #txt.set_multialignment('left')
+            txt.set_multialignment('left')
         __watchdog_figure_update(fig=fig, pausetime=flashtime)
 
     if backtoblack:
@@ -247,7 +248,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
 
 
 
-def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
+def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20,
                            facecolor='green', duration=10, backtoblack=True):
     """
     Updates global MPL watchdog figure with a text in front of a color
@@ -276,13 +277,14 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
         boxstyle='square,pad=0.3'
     )
 
+    myfontdict = fontdict={'fontsize':fontsize, 'family': 'monospace'}
+
     fig.clf()
     fig.set_facecolor(facecolor)
     if text!='':
-        txt = fig.text(0.5, 0.5, text, bbox=bbox,
-                       fontdict={'fontsize':fontsize},
+        txt = fig.text(0.5, 0.5, text, bbox=bbox, fontdict=myfontdict,
                        ha='center', va='center', color='white')
-        #txt.set_multialignment('left')
+        txt.set_multialignment('left')
     __watchdog_figure_update(fig=fig, pausetime=duration)
     
     if backtoblack:
