@@ -191,7 +191,7 @@ def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
 
 
 
-def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
+def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
                             centertext=False,
                             flashcolor='green', offcolor='black', n_flashes=5,
                             flashtime=0.5, backtoblack=True):
@@ -252,7 +252,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
 
 
 
-def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20,
+def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
                            centertext=False,
                            facecolor='green', duration=10, backtoblack=True):
     """
