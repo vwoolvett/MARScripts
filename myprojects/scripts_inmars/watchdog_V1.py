@@ -20,7 +20,7 @@ def __watchdog_returnlogo(skip=None):
     @returns: watchdog logo string
     """
     watchdog_logo = \
-    """
+    r"""
 ====================================================
                             ,
                        ,.  | \\
