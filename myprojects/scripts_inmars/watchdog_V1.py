@@ -237,7 +237,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
             txt = fig.text(0.5, 0.5, text, bbox=bbox,
                            fontdict={'fontsize':fontsize},
                            ha='center', va='center', color='white')
-            txt.set_multialignment('left')
+            #txt.set_multialignment('left')
         __watchdog_figure_update(fig=fig, pausetime=flashtime)
 
     if backtoblack:
@@ -282,7 +282,7 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
         txt = fig.text(0.5, 0.5, text, bbox=bbox,
                        fontdict={'fontsize':fontsize},
                        ha='center', va='center', color='white')
-        txt.set_multialignment('left')
+        #txt.set_multialignment('left')
     __watchdog_figure_update(fig=fig, pausetime=duration)
     
     if backtoblack:
