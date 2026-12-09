@@ -191,7 +191,8 @@ def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
 
 
 
-def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
+def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=20,
+                            centertext=False,
                             flashcolor='green', offcolor='black', n_flashes=5,
                             flashtime=0.5, backtoblack=True):
     """
@@ -204,6 +205,8 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
     @type text: str
     @param fontsize: font size for string
     @type fontsize: int
+    @param centertext: center text (True) or align to left (False, default)
+    @type centertext: bool
     @param flashcolor: 'on' color to flash accepted by matplotlib
     @type flashcolor: str
     @param offcolor: 'off' color when flash if off, accepted by matplotlib
@@ -238,7 +241,8 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
         if text!='':
             txt = fig.text(0.5, 0.5, text, bbox=bbox, fontdict=myfontdict,
                            ha='center', va='center', color='white')
-            txt.set_multialignment('left')
+            if centertext!=True:
+                txt.set_multialignment('left')
         __watchdog_figure_update(fig=fig, pausetime=flashtime)
 
     if backtoblack:
@@ -248,7 +252,8 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
 
 
 
-def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
+def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=20,
+                           centertext=False,
                            facecolor='green', duration=10, backtoblack=True):
     """
     Updates global MPL watchdog figure with a text in front of a color
@@ -260,6 +265,8 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
     @type text: str
     @param fontsize: font size for string
     @type fontsize: int
+    @param centertext: center text (True) or align to left (False, default)
+    @type centertext: bool
     @param facecolor: background color accepted by matplotlib
     @type facecolor: str
     @param duration: duration of text on figure (seconds)
@@ -284,7 +291,8 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
     if text!='':
         txt = fig.text(0.5, 0.5, text, bbox=bbox, fontdict=myfontdict,
                        ha='center', va='center', color='white')
-        txt.set_multialignment('left')
+        if centertext!=True:
+            txt.set_multialignment('left')
     __watchdog_figure_update(fig=fig, pausetime=duration)
     
     if backtoblack:
@@ -1188,7 +1196,8 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
+                                            centertext=True, fontsize=10, flashcolor='cyan')
 
                 # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
@@ -1224,7 +1233,8 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
+                                            centertext=True, fontsize=10, flashcolor='cyan')
 
                 # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
@@ -1338,7 +1348,8 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
+                                            centertext=True, fontsize=10, flashcolor='cyan')
 
                 # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
@@ -1377,7 +1388,8 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
+                                            centertext=True, fontsize=10, flashcolor='cyan')
 
                 # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
@@ -1501,7 +1513,8 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
+                                            centertext=True, fontsize=10, flashcolor='cyan')
 
                 # reduce pointing with redcal or redpnt depending on flux availability
                 if hasflux:
@@ -1616,7 +1629,8 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
                 # display start text in figure if requested
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
-                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'), flashcolor='cyan')
+                    __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
+                                            centertext=True, fontsize=10, flashcolor='cyan')
 
                 # reduce focus with redmfoc
                 redmfoc(focus, fe=fe)
