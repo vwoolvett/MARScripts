@@ -228,7 +228,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
         boxstyle='square,pad=0.3'
     )
 
-    myfontdict = fontdict={'fontsize':fontsize, 'family': 'monospace'}
+    myfontdict = fontdict={'fontsize':fontsize, 'family': 'DejaVu Sans Mono'}
 
     frames = np.arange(n_flashes)
     for frame in frames:
@@ -284,7 +284,7 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
         boxstyle='square,pad=0.3'
     )
 
-    myfontdict = fontdict={'fontsize':fontsize, 'family': 'monospace'}
+    myfontdict = fontdict={'fontsize':fontsize, 'family': 'DejaVu Sans Mono'}
 
     fig.clf()
     fig.set_facecolor(facecolor)
