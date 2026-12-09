@@ -50,8 +50,7 @@ def __watchdog_returnlogo(skip=None):
 | | /| / / /| | / / / /   / /_/ / / / / / / / / __  
 | |/ |/ / ___ |/ / / /___/ __  / /_/ / /_/ / /_/ /  
 |__/|__/_/  |_/_/  \____/_/ /_/_____/\____/\____/  
-====================================================                                                    
-    """
+===================================================="""
     if skip != None:
         if str.upper(skip) in ['ABOVE', 'BOTH']:
             watchdog_logo = '\n' + watchdog_logo
@@ -228,7 +227,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
         boxstyle='square,pad=0.3'
     )
 
-    myfontdict = fontdict={'fontsize':fontsize, 'family': 'DejaVu Sans Mono'}
+    myfontdict = fontdict={'fontsize':fontsize, 'family': 'monospace'}
 
     frames = np.arange(n_flashes)
     for frame in frames:
@@ -241,6 +240,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
         if text!='':
             txt = fig.text(0.5, 0.5, text, bbox=bbox, fontdict=myfontdict,
                            ha='center', va='center', color='white')
+            
             if centertext!=True:
                 txt.set_multialignment('left')
         __watchdog_figure_update(fig=fig, pausetime=flashtime)
@@ -284,7 +284,7 @@ def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
         boxstyle='square,pad=0.3'
     )
 
-    myfontdict = fontdict={'fontsize':fontsize, 'family': 'DejaVu Sans Mono'}
+    myfontdict = fontdict={'fontsize':fontsize, 'family': 'monospace'}
 
     fig.clf()
     fig.set_facecolor(facecolor)
