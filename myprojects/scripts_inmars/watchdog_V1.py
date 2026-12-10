@@ -189,7 +189,7 @@ def __watchdog_figure_update(fig=__watchdog_MPL_figure, pausetime=0.1):
 
 
 
-def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
+def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=15,
                             centertext=False,
                             flashcolor='green', offcolor='black', n_flashes=5,
                             flashtime=0.5, backtoblack=True):
@@ -251,7 +251,7 @@ def __watchdog_figure_flash(fig=__watchdog_MPL_figure, text='', fontsize=10,
 
 
 
-def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=10,
+def __watchdog_figure_text(fig=__watchdog_MPL_figure, text='', fontsize=15,
                            centertext=False,
                            facecolor='green', duration=10, backtoblack=True):
     """
@@ -1196,7 +1196,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=False, fontsize=10, flashcolor='cyan')
+                                            centertext=False, flashcolor='cyan')
 
                 # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
@@ -1233,7 +1233,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=False, fontsize=10, flashcolor='cyan')
+                                            centertext=False, flashcolor='cyan')
 
                 # check if it is an Fsweep and reduce
                 if scanIsFsweep(fsweep, fe=fe)==False:
@@ -1348,7 +1348,7 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=False, fontsize=10, flashcolor='cyan')
+                                            centertext=False, flashcolor='cyan')
 
                 # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
@@ -1388,7 +1388,7 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=False, fontsize=10, flashcolor='cyan')
+                                            centertext=False, flashcolor='cyan')
 
                 # check if it is a WireScan and reduce
                 if scanIsBeamscan(wscan, fe=fe)==False:
@@ -1513,7 +1513,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=False, fontsize=10, flashcolor='cyan')
+                                            centertext=False, flashcolor='cyan')
 
                 # reduce pointing with redcal or redpnt depending on flux availability
                 if hasflux:
@@ -1629,7 +1629,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
                 if doPlot and fig is not None:
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=starttext+__watchdog_returnlogo(skip='above'),
-                                            centertext=False, fontsize=10, flashcolor='cyan')
+                                            centertext=False, flashcolor='cyan')
 
                 # reduce focus with redmfoc
                 redmfoc(focus, fe=fe)
