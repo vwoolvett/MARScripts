@@ -1750,8 +1750,9 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=Tr
             message += 'Current directory:\n'
             message += '%s\n'%cwd
             message += 'is not a Reduction folder. You may miss the required\n'
-            message += 'blacklist file for Watchdog. It is recommended to run\n'
-            message += 'Watchdog in the Reduction folder of the project.\n'
+            message += 'logging folder for Watchdog. It is recommended to run\n'
+            message += 'Watchdog in the Reduction folder of the project.\n\n'
+            message += 'Likely only Fsweep and WireScan reductions will work.\n'
             message += '\nContinue anyways? (y/N)'
 
             user_input = raw_input(message)
@@ -1766,6 +1767,9 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=Tr
 
     # check blacklist
     __watchdog_check_blacklist()
+
+    # check donelist
+    __watchdog_check_donelist()
 
     # LFA timeout computations
     calfactor = 1.5  # more time for Pointing/Focus
