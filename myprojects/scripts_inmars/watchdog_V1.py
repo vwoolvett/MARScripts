@@ -828,7 +828,7 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', warningcolor='yellow'):
 
 
 
-def __watchdog_evaluate_calibration(scan, fe='LFA', isPointing=False):
+def __watchdog_evaluate_kidcalibration(scan, fe='LFA'):
     """ Generates text for figure update """
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
@@ -850,13 +850,22 @@ def __watchdog_evaluate_calibration(scan, fe='LFA', isPointing=False):
         text, color = __watchdog_evaluate_WireScan(scan, fe=fe)
         return text, color
 
+
+
+
+
+def __watchdog_evaluate_telcalibration(scan, fe='LFA', isPointing=False):
+    """ Generates text for figure update """
+    fe = str.upper(fe)
+    assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
+
     # Pointing
-    if iskidcal==False and isPointing==True:
+    if isPointing==True:
         text, color = __watchdog_evaluate_Pointing(scan, fe=fe)
         return text, color
 
     # Focus
-    if iskidcal==False and isPointing==False:
+    if isPointing==False:
         text, color = __watchdog_evaluate_Focus(scan, fe=fe)
         return text, color
 
@@ -1207,7 +1216,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 temp.alarm(0)
 
                 # evaluate calibration
-                resulttext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
+                resulttext, resultcolor  = __watchdog_evaluate_kidcalibration(fsweep, fe=fe)
 
                 # print result text
                 __watchdog_announce(resulttext)
@@ -1244,7 +1253,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 temp.alarm(0)
 
                 # evaluate calibration
-                resulttext, resultcolor  = __watchdog_evaluate_calibration(fsweep, fe=fe)
+                resulttext, resultcolor  = __watchdog_evaluate_kidcalibration(fsweep, fe=fe)
 
                 # print result text
                 __watchdog_announce(resulttext)
@@ -1359,7 +1368,7 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 temp.alarm(0)
 
                 # evaluate calibration
-                resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+                resulttext, resultcolor = __watchdog_evaluate_kidcalibration(wscan, fe=fe)
 
                 # print result text
                 __watchdog_announce(resulttext)
@@ -1399,7 +1408,7 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
                 temp.alarm(0)
 
                 # evaluate calibration
-                resulttext, resultcolor = __watchdog_evaluate_calibration(wscan, fe=fe)
+                resulttext, resultcolor = __watchdog_evaluate_kidcalibration(wscan, fe=fe)
 
                 # print result text
                 __watchdog_announce(resulttext)
@@ -1525,7 +1534,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
                 temp.alarm(0)
 
                 # evaluate calibration
-                resulttext, resultcolor = __watchdog_evaluate_calibration(pointing, fe=fe, isPointing=True)
+                resulttext, resultcolor = __watchdog_evaluate_telcalibration(pointing, fe=fe, isPointing=True)
 
                 # print result text
                 __watchdog_announce(resulttext)
@@ -1638,7 +1647,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
                 temp.alarm(0)
 
                 # evaluate calibration
-                resulttext, resultcolor = __watchdog_evaluate_calibration(focus, fe=fe, isPointing=False)
+                resulttext, resultcolor = __watchdog_evaluate_telcalibration(focus, fe=fe, isPointing=False)
 
                 # print result text
                 __watchdog_announce(resulttext)
