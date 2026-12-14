@@ -802,6 +802,32 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', warningcolor='yellow'):
 
 
 
+def __watchdog_evaluate_Calibrator(scan, fe='LFA', warningcolor='yellow'):
+    """ Auxiliary function for text generation """
+
+    # initiate message
+    #message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
+    message = '(TODO) placeholder text for Calibrators'
+    
+    # initiate warnings
+    messagewarnings = ''
+
+    # CALCULATIONS HERE
+
+    status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
+    resultcolor = 'green' if status=='successful' else warningcolor
+    myheader = 'Reduction of Pointing %s (%s) %s!'%(scan, fe, status)
+    message = myheader + '\n\n' + message
+
+    if len(messagewarnings)>0:
+            message += '\n' + messagewarnings
+    
+    return message, resultcolor
+
+
+
+
+
 def __watchdog_evaluate_Focus(scan, fe='LFA', warningcolor='yellow'):
     """ Auxiliary function for text generation """
 
@@ -854,14 +880,19 @@ def __watchdog_evaluate_kidcalibration(scan, fe='LFA'):
 
 
 
-def __watchdog_evaluate_telcalibration(scan, fe='LFA', isPointing=False):
+def __watchdog_evaluate_telcalibration(scan, fe='LFA', isPointing=False, hasflux=False):
     """ Generates text for figure update """
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
 
     # Pointing
-    if isPointing==True:
+    if isPointing==True and hasflux==False:
         text, color = __watchdog_evaluate_Pointing(scan, fe=fe)
+        return text, color
+
+    # Calibrator
+    if isPointing==True and hasflux==True:
+        text, color = __watchdog_evaluate_Calibrator(scan, fe=fe)
         return text, color
 
     # Focus
@@ -1534,7 +1565,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
                 temp.alarm(0)
 
                 # evaluate calibration
-                resulttext, resultcolor = __watchdog_evaluate_telcalibration(pointing, fe=fe, isPointing=True)
+                resulttext, resultcolor = __watchdog_evaluate_telcalibration(pointing, fe=fe, isPointing=True, hasflux=hasflux)
 
                 # print result text
                 __watchdog_announce(resulttext)
