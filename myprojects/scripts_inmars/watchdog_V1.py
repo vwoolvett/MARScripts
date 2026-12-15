@@ -894,7 +894,7 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
 
     # initiate message
     message = ""
-    message += "Focus-%s on %s:\n"%(direction, source)
+    message += "Focus-%s on %s\n\n"%(direction, source)
 
     # initiate warnings
     messagewarnings = ''
