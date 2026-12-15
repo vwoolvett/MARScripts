@@ -799,8 +799,8 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', dict={}, warningcolor='yellow')
     messagewarnings = ''
 
     # Pointing checks
-    if good < 75.:
-        messagewarnings += "Warning: good phases (%.1f percent) are less than 75 percent!\n"%good
+    if bad > 50.:
+        messagewarnings += "Warning: bad phases (%.1f percent) are more than 50 percent!\n"%bad
     if absoffset > 10.:
         messagewarnings += "Warning: absolute offset (%.1f arcsec) is more than 10 arcsec!\n"%absoffset
 
@@ -853,8 +853,8 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     messagewarnings = ''
 
     # Pointing checks
-    if good < 75.:
-        messagewarnings += "Warning: good phases (%.1f percent) are less than 75 percent!\n"%good
+    if bad > 50.:
+        messagewarnings += "Warning: bad phases (%.1f percent) are more than 50 percent!\n"%bad
     if absoffset > 10.:
         messagewarnings += "Warning: absolute offset (%.1f arcsec) is more than 10 arcsec!\n"%absoffset
 
