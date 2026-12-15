@@ -842,7 +842,7 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     message += "FLUX %s:  %7.2f Jy [expected: %7.2f Jy, %6.2f percent]\n"%(source, obsflux, expflux, percentage)
     message += "COUPLING: %5.1f Jy/K\n"%coup
     message += "SENSITIVITY: %5.1f mJy sqrt(s) [%5.1f mK sqrt(s)]\n"%(sensJy, sensK)
-    message += "--------------------------------------------\n"
+    message += "############################################\n"
     message += "# pcorr %5.1f, %5.1f \n"%(daz, delev)
     message += "############################################\n"
     
@@ -1658,6 +1658,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
 
                 # display result text in figure if requested
                 if doPlot and fig is not None:
+                    __watchdog_closePGP()
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
@@ -1680,6 +1681,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
             __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(pointing,fe,'Pointing',e,timeout)
             if doPlot and fig is not None:
+                __watchdog_closePGP()
                 __watchdog_figure_ensure()
                 __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
             # scan blankspace
@@ -1694,6 +1696,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
             __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(pointing,fe,'Pointing',e,0)
             if doPlot and fig is not None:
+                __watchdog_closePGP()
                 __watchdog_figure_ensure()
                 __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
             # scan blankspace
@@ -1771,6 +1774,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
 
                 # display result text in figure if requested
                 if doPlot and fig is not None:
+                    __watchdog_closePGP()
                     __watchdog_figure_ensure()
                     __watchdog_figure_flash(fig=fig, text=resulttext, flashcolor=resultcolor)
                     __watchdog_figure_text(fig=fig, text=resulttext, facecolor=resultcolor)
@@ -1793,6 +1797,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
             __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(focus,fe,'Focus-%s'%direction,e,timeout)
             if doPlot and fig is not None:
+                __watchdog_closePGP()
                 __watchdog_figure_ensure()
                 __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
             # scan blankspace
@@ -1807,6 +1812,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
             __watchdog_announce(errorstr)
             __watchdog_write_to_blacklist(focus,fe,'Focus-%s'%direction,e,0)
             if doPlot and fig is not None:
+                __watchdog_closePGP()
                 __watchdog_figure_ensure()
                 __watchdog_figure_flash(fig=fig, text=errorstr, flashcolor='red')
             # scan blankspace
