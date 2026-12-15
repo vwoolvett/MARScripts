@@ -1766,7 +1766,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
                                             centertext=False, fontsize=12, flashcolor='cyan')
 
                 # reduce focus with redmfoc
-                redmfoc(focus, fe=fe)
+                redmfoc(focus, fe=fe, showTime=True)
 
                 # stop alarm if worked
                 temp.alarm(0)
