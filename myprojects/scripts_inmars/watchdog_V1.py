@@ -910,11 +910,13 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
             else:
                 # failed
                 messagewarnings += "Warning: no focus offset found based on %s\n"%options[i]
+                message += "Warning: no focus offset found based on %s\n"%options[i]
         meanResult = meanResult/sumw
         message += "\n"
         message += "apecs> fcorr %6.2f, '%1s' \n"%(meanResult, direction)
     else:
-        messagewarnings = "Warning: No focus offset was determined!"
+        messagewarnings += "Warning: No focus offset was determined!\n"
+        message += "Warning: No focus offset was determined!\n"
 
     # Final
     message = message.strip('\n')
@@ -924,8 +926,9 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
     myheader = 'Reduction of Focus %s (%s) %s!'%(scan, fe, status)
     message = myheader + '\n\n' + message
 
-    if len(messagewarnings)>0:
-        message += '\n\n' + messagewarnings
+    # keep warnings in the place raised
+    #if len(messagewarnings)>0:
+    #    message += '\n\n' + messagewarnings
     
     return message, resultcolor
 
