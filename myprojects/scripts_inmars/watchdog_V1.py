@@ -790,7 +790,7 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', dict={}, warningcolor='yellow')
     message  = ""
     #message += "############################################\n"
     message += "Phase setting\n"
-    message += "Good: %4.1f - Medium: %4.1f - Bad: %4.1f\n"%(good, medium, bad)
+    message += "Good: %4.1f%% - Medium: %4.1f%% - Bad: %4.1f%%\n"%(good, medium, bad)
     message += "\n"
     message += "apecs> pcorr %4.1f, %4.1f \n"%(daz, delev)
    # message += "############################################\n"
@@ -800,7 +800,7 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', dict={}, warningcolor='yellow')
 
     # Pointing checks
     if bad > 10.:
-        messagewarnings += "Warning: bad phases (%.1f percent) are more than 10 percent!\n"%bad
+        messagewarnings += "Warning: bad phases (%.1f%%) are more than 10%%!\n"%bad
     if absoffset > 15.:
         messagewarnings += "Warning: absolute offset (%.1f arcsec) is more than 15 arcsec!\n"%absoffset
 
@@ -839,14 +839,14 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     message  = ""
     #message += "############################################\n"
     message += "Phase setting\n"
-    message += "Good: %4.1f - Medium: %4.1f - Bad: %4.1f\n"%(good, medium, bad)
+    message += "Good: %4.1f%% - Medium: %4.1f%% - Bad: %4.1f%%\n"%(good, medium, bad)
     message += "\n"
     message += "Calibration info on %s\n"%source
-    message += "FLUX:        %6.2f Jy [expected: %6.2f Jy]\n"%(obsflux, expflux)
-    message += "FLUX EFF:    %6.2f percent\n"%percentage
-    message += "COUPLING:    %6.2f Jy/K\n"%coup
-    message += "SENSITIVITY: %6.2f mJy sqrt(s)\n"%sensJy
-    message += "T-SENS:      %6.2f mK sqrt(s)\n"%sensK
+    message += "FLUX:          %6.2f Jy [expected: %6.2f Jy]\n"%(obsflux, expflux)
+    message += "FLUX EFF:      %6.2f %%\n"%percentage
+    message += "COUPLING:      %6.2f Jy/K\n"%coup
+    message += "SENSITIVITY:   %6.2f mJy sqrt(s)\n"%sensJy
+    message += "T-SENS:        %6.2f mK sqrt(s)\n"%sensK
     message += "\n"
     message += "apecs> pcorr %4.1f, %4.1f \n"%(daz, delev)
     #message += "############################################\n"
@@ -856,13 +856,13 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
 
     # Pointing checks
     if bad > 10.:
-        messagewarnings += "Warning: bad phases (%.1f percent) are more than 10 percent!\n"%bad
+        messagewarnings += "Warning: bad phases (%.1f%%) are more than 10%%!\n"%bad
     if absoffset > 15.:
         messagewarnings += "Warning: absolute offset (%.1f arcsec) is more than 15 arcsec!\n"%absoffset
 
     # Calibration checks
     if percentage<75. or percentage>125.:
-        messagewarnings += "Warning: recovered flux (%.1f percent) is off by more than 25 percent!\n"%percentage
+        messagewarnings += "Warning: recovered flux (%.2f%%) is off by more than 25%%!\n"%percentage
 
 
     # Final
