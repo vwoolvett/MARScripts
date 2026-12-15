@@ -1831,7 +1831,7 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
 # =============================================================================
 # Function that actually runs watchdog
 # =============================================================================
-def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=True, skipall=False, firstloop=True):
+def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=True, doAll=False, skipall=False, firstloop=True):
     """
     Run the Watchdog calibration reduction function. Reduces all new Fsweeps,
     WireScans, Pointings, and Foci for the specified mode (LFA or DUAL).
@@ -1849,6 +1849,8 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=Tr
     @type timeout: int, float, or 'default'
     @param doPlot: whether to plot the results (default True)
     @type doPlot: bool
+    @param doAll: reduces also LFA pointing+focus in DUAL mode (default False)
+    @type doAll: bool
     @param skipall: whether to skip all Telescope calibrations (default False).
                     Useful to use one time with loop=False to skip all
                     previous Telescope calibrations (mark as done) and then run
@@ -1949,6 +1951,12 @@ def watchdog(mode='LFA', loop=True, doTelCals=True, timeout='default', doPlot=Tr
                                    skipall=skipall)
             __watchdog_reduce_Focus_list(fL_HFA, fD_HFA, fe='HFA', timeout=hfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
                                 skipall=skipall)
+            if doAll==True:
+                __watchdog_reduce_Pointing_list(pL_LFA, pD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                   skipall=skipall)
+                __watchdog_reduce_Focus_list(fL_LFA, fD_LFA, fe='LFA', timeout=lfatimeouts[1], doPlot=doPlot, fig=__watchdog_MPL_figure,
+                                   skipall=skipall)
+
 
     # single-run: reduce all calibrations in the list once, then exit
     if loop==False:
