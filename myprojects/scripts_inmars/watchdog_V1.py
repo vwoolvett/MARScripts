@@ -886,13 +886,15 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
     """ Auxiliary function for text generation """
     # CALCULATIONS HERE
     direction = dict['direction']
+    source = dict['source']
     fval = np.array([dict['flux'][0], dict['FWHM'][0], dict['elli'][0]])
     ferr = np.array([dict['flux'][1], dict['FWHM'][1], dict['elli'][1]])
     options = ['peak flux, white curve', 'FWHM, green curve', 'Ellipticity, red curve']
     ind = np.where(ferr > 0.0)[0]
 
     # initiate message
-    message = ''
+    message = ""
+    message += "Focus-%s on %s:\n"%(direction, source)
 
     # initiate warnings
     messagewarnings = ''
@@ -1793,7 +1795,8 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
                 # reduce focus with redmfoc
                 fval, ferr = redmfoc(focus, fe=fe, doReturn=True, infoinplot=True)
 
-                mydict = {'direction':direction,
+                mydict = {'source':focus_dict[focus]['source'],
+                          'direction':direction,
                           'flux':(fval[0], ferr[0]),
                           'FWHM':(fval[1], ferr[1]),
                           'elli':(fval[2], ferr[2])}
