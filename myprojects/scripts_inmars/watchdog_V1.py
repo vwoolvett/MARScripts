@@ -888,9 +888,8 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
     direction = dict['direction']
     fval = np.array([dict['flux'][0], dict['FWHM'][0], dict['elli'][0]])
     ferr = np.array([dict['flux'][1], dict['FWHM'][1], dict['elli'][1]])
-    options = ['peak flux', 'FWHM', 'Ellipticity']
+    options = ['peak flux, white curve', 'FWHM, green curve', 'Ellipticity, red curve']
     ind = np.where(ferr > 0.0)[0]
-    print(ind)
 
     # initiate message
     message = ''
