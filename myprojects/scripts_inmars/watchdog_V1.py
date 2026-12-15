@@ -885,14 +885,36 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
 def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
     """ Auxiliary function for text generation """
     # CALCULATIONS HERE
-    #
-    #
+    direction = dict['direction']
+    fval = np.array([dict['flux'][0], dict['FWHM'][0], dict['elli'][0]])
+    ferr = np.array([dict['flux'][1], dict['FWHM'][1], dict['elli'][1]])
+    options = ['peak flux', 'FWHM', 'Ellipticity']
+    ind = np.where(ferr > 0.0)[0]
 
     # initiate message
-    message = '(TODO) placeholder text for Focus'
-    
+    message = ''
+
     # initiate warnings
     messagewarnings = ''
+
+    if len(ind) > 0:
+        meanResult = 0.0
+        sumw = 0.0
+        for i in range(len(ind)):
+            if i in ind:  
+                # worked
+                w = 1/ferr[i]**2
+                meanResult += fval[i]*w
+                sumw += w
+                message += "Offset: %5.2f +/- %5.2f (based on %s)\n"%(fval[i], ferr[i], options[i])
+            else:
+                # failed
+                messagewarnings += "Warning: no focus offset found based on %s\n"%options[i]
+        meanResult = meanResult/sumw
+        message += "\n"
+        message += "apecs> fcorr %6.2f, '%1s' \n"%(meanResult, direction)
+    else:
+        messagewarnings = "Warning: No focus offset was determined!"
 
     # Final
     message = message.strip('\n')
@@ -1768,11 +1790,17 @@ def __watchdog_reduce_Focus_list(focus_list, focus_dict, fe='LFA', timeout=60, d
                 # reduce focus with redmfoc
                 fval, ferr = redmfoc(focus, fe=fe, doReturn=True, infoinplot=True)
 
+                mydict = {'direction':direction,
+                          'flux':(fval[0], ferr[0]),
+                          'FWHM':(fval[1], ferr[1]),
+                          'elli':(fval[2], ferr[2])}
+
                 # stop alarm if worked
                 temp.alarm(0)
 
                 # evaluate calibration
-                resulttext, resultcolor = __watchdog_evaluate_telcalibration(focus, fe=fe, isPointing=False)
+                resulttext, resultcolor = __watchdog_evaluate_telcalibration(focus, fe=fe, isPointing=False,
+                                                                             dict=mydict)
 
                 # print result text
                 __watchdog_announce(resulttext)
