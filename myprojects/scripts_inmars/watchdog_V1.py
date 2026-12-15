@@ -789,7 +789,7 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', dict={}, warningcolor='yellow')
     # initiate message
     message  = "############################################\n"
     message += "Phase setting\n"
-    message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f"%(good, medium, bad)
+    message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f\n"%(good, medium, bad)
     message += "############################################\n"
     message += "# pcorr %5.1f, %5.1f \n"%(daz, delev)
     message += "############################################\n"
@@ -837,7 +837,7 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     # initiate message
     message  = "############################################\n"
     message += "Phase setting\n"
-    message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f"%(good, medium, bad)
+    message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f\n"%(good, medium, bad)
     message += "--------------------------------------------\n"
     message += "FLUX %s:  %7.2f Jy [expected: %7.2f Jy, %6.2f percent]\n"%(source, obsflux, expflux, percentage)
     message += "COUPLING: %5.1f Jy/K\n"&coup
