@@ -1628,7 +1628,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
                     if writecals==True:
                         if os.path.exists('./CalFiles/')==False:
                             os.makedirs('./CalFiles/')
-                        outtxt = './CalFiles/fluxcal_%s.csv'%str.upper(fe)
+                        outtxt = './CalFiles/fluxcal_%s.txt'%str.upper(fe)
                     else:
                         outtxt = None
                     daz, delev, tau,\
