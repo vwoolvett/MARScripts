@@ -790,7 +790,7 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', dict={}, warningcolor='yellow')
     message  = ""
     #message += "############################################\n"
     message += "Phase setting\n"
-    message += "Good: %4.1f%% - Medium: %4.1f%% - Bad: %4.1f%%\n"%(good, medium, bad)
+    message += "Good: %5.1f%% - Medium: %5.1f%% - Bad: %5.1f%%\n"%(good, medium, bad)
     message += "\n"
     message += "apecs> pcorr %4.1f, %4.1f \n"%(daz, delev)
    # message += "############################################\n"
@@ -839,7 +839,7 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     message  = ""
     #message += "############################################\n"
     message += "Phase setting\n"
-    message += "Good: %4.1f%% - Medium: %4.1f%% - Bad: %4.1f%%\n"%(good, medium, bad)
+    message += "Good: %5.1f%% - Medium: %5.1f%% - Bad: %5.1f%%\n"%(good, medium, bad)
     message += "\n"
     message += "Calibration info on %s\n"%source
     message += "FLUX:          %6.2f Jy [expected: %6.2f Jy]\n"%(obsflux, expflux)
