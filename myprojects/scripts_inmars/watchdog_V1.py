@@ -665,9 +665,9 @@ def __watchdog_evaluate_Fsweep(scan, fe='LFA', warningcolor='yellow'):
     if noise_corrupted:
         message += "Info: some chains do not have noise trace analysis.\n"
 
+    # Final
     message = message.strip('\n')
     messagewarnings = messagewarnings.strip('\n')
-
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
     myheader  = 'Reduction of Fsweep %s (%s) %s!'%(scan, fe, status)
@@ -757,9 +757,9 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
             messagewarnings += "Warning: %s-%i has low responsivity, %.1f kHz/K\n"%(fe,chain,Response)
             OK=False
 
+    # Final
     message = message.strip('\n')
     messagewarnings = messagewarnings.strip('\n')
-
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
     myheader = 'Reduction of WireScan %s (%s) %s!'%(scan, fe, status)
@@ -777,25 +777,42 @@ def __watchdog_evaluate_WireScan(scan, fe='LFA', warningcolor='yellow'):
 
 
 
-def __watchdog_evaluate_Pointing(scan, fe='LFA', warningcolor='yellow'):
+def __watchdog_evaluate_Pointing(scan, fe='LFA', dict={}, warningcolor='yellow'):
     """ Auxiliary function for text generation """
+    # CALCULATIONS HERE
+    source = dict['source']
+    daz, delev, tau,\
+    good, medium, bad = dict['daz'], dict['delev'], dict['tau'],\
+                        dict['good'], dict['medium'], dict['bad']
+    absoffset = (daz**2 + delev**2)**0.5
 
     # initiate message
-    #message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
-    message = '(TODO) placeholder text for Pointing'
+    message  = "############################################\n"
+    message += "Phase setting\n"
+    message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f"%(good, medium, bad)
+    message += "############################################\n"
+    message += "# pcorr %5.1f, %5.1f \n"%(daz, delev)
+    message += "############################################\n"
     
     # initiate warnings
     messagewarnings = ''
 
-    # CALCULATIONS HERE
+    # Pointing checks
+    if good < 75.:
+        messagewarnings += "Warning: good phases (%.1f) are less than 75 percent!\n"%good
+    if absoffset > 10.:
+        messagewarnings += "Warning: absolute offset (%.1f) is more than 10 arcsec!\n"%absoffset
 
+    # Final
+    message = message.strip('\n')
+    messagewarnings = messagewarnings.strip('\n')
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
-    myheader = 'Reduction of Pointing %s (%s) %s!'%(scan, fe, status)
+    myheader = 'Reduction of Pointing %s (%s) on %s %s!'%(scan, fe, source, status)
     message = myheader + '\n\n' + message
 
     if len(messagewarnings)>0:
-            message += '\n' + messagewarnings
+        message += '\n' + messagewarnings
     
     return message, resultcolor
 
@@ -803,25 +820,56 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', warningcolor='yellow'):
 
 
 
-def __watchdog_evaluate_Calibrator(scan, fe='LFA', warningcolor='yellow'):
+def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow'):
     """ Auxiliary function for text generation """
+    # CALCULATIONS HERE
+    source = dict['source']
+    daz, delev, tau,\
+    good, medium, bad,\
+    obsflux, expflux, coup,\
+    sensJy, sensK = dict['daz'], dict['delev'], dict['tau'],\
+                    dict['good'], dict['medium'], dict['bad'],\
+                    dict['obsflux'], dict['expflux'], dict['coup'],\
+                    dict['sensJy'], dict['sensK']
+    absoffset = (daz**2 + delev**2)**0.5
+    percentage = 100.*obsflux/expflux
 
     # initiate message
-    #message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
-    message = '(TODO) placeholder text for Calibrators'
+    message  = "############################################\n"
+    message += "Phase setting\n"
+    message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f"%(good, medium, bad)
+    message += "--------------------------------------------\n"
+    message += "FLUX %s:  %7.2f Jy [expected: %7.2f Jy, %6.2f percent]\n"%(source, obsflux, expflux, percentage)
+    message += "COUPLING: %5.1f Jy/K\n"&coup
+    message += "SENSITIVITY: %5.1f mJy sqrt(s) [%5.1f mK sqrt(s)]\n"%(sensJy, sensK)
+    message += "--------------------------------------------\n"
+    message += "# pcorr %5.1f, %5.1f \n"%(daz, delev)
+    message += "############################################\n"
     
     # initiate warnings
     messagewarnings = ''
 
-    # CALCULATIONS HERE
+    # Pointing checks
+    if good < 75.:
+        messagewarnings += "Warning: good phases (%.1f) are less than 75 percent!\n"%good
+    if absoffset > 10.:
+        messagewarnings += "Warning: absolute offset (%.1f) is more than 10 arcsec!\n"%absoffset
 
+    # Calibration checks
+    if percentage<75. or percentage>125.:
+        messagewarnings += "Warning: recovered flux (%.1f) is off by more than 25 percent!\n"%percentage
+
+
+    # Final
+    message = message.strip('\n')
+    messagewarnings = messagewarnings.strip('\n')
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
-    myheader = 'Reduction of Pointing %s (%s) %s!'%(scan, fe, status)
+    myheader = 'Reduction of Pointing %s (%s) on %s %s!'%(scan, fe, source, status)
     message = myheader + '\n\n' + message
 
     if len(messagewarnings)>0:
-            message += '\n' + messagewarnings
+        message += '\n' + messagewarnings
     
     return message, resultcolor
 
@@ -829,25 +877,28 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', warningcolor='yellow'):
 
 
 
-def __watchdog_evaluate_Focus(scan, fe='LFA', warningcolor='yellow'):
+def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
     """ Auxiliary function for text generation """
+    # CALCULATIONS HERE
+    #
+    #
 
     # initiate message
-    #message = 'Dictionary contains %i KIDs (%i lack phi2dF cal)'%(nrkids, nrinvalid)
     message = '(TODO) placeholder text for Focus'
     
     # initiate warnings
     messagewarnings = ''
 
-    # CALCULATIONS HERE
-
+    # Final
+    message = message.strip('\n')
+    messagewarnings = messagewarnings.strip('\n')
     status = 'successful' if len(messagewarnings)==0 else 'complete but with warnings'
     resultcolor = 'green' if status=='successful' else warningcolor
     myheader = 'Reduction of Focus %s (%s) %s!'%(scan, fe, status)
     message = myheader + '\n\n' + message
 
     if len(messagewarnings)>0:
-            message += '\n' + messagewarnings
+        message += '\n' + messagewarnings
     
     return message, resultcolor
 
@@ -881,24 +932,24 @@ def __watchdog_evaluate_kidcalibration(scan, fe='LFA'):
 
 
 
-def __watchdog_evaluate_telcalibration(scan, fe='LFA', isPointing=False, hasflux=False):
+def __watchdog_evaluate_telcalibration(scan, fe='LFA', isPointing=False, hasflux=False, dict={}):
     """ Generates text for figure update """
     fe = str.upper(fe)
     assert fe in ['LFA', 'HFA'], 'fe must be LFA or HFA'
 
     # Pointing
     if isPointing==True and hasflux==False:
-        text, color = __watchdog_evaluate_Pointing(scan, fe=fe)
+        text, color = __watchdog_evaluate_Pointing(scan, fe=fe, dict=dict)
         return text, color
 
     # Calibrator
     if isPointing==True and hasflux==True:
-        text, color = __watchdog_evaluate_Calibrator(scan, fe=fe)
+        text, color = __watchdog_evaluate_Calibrator(scan, fe=fe, dict=dict)
         return text, color
 
     # Focus
     if isPointing==False:
-        text, color = __watchdog_evaluate_Focus(scan, fe=fe)
+        text, color = __watchdog_evaluate_Focus(scan, fe=fe, dict=dict)
         return text, color
 
 
@@ -1557,22 +1608,53 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
                                             centertext=False, fontsize=12, flashcolor='cyan')
 
                 # reduce pointing with redcal or redpnt depending on flux availability
-                if hasflux:
-                    redcal(pointing, fe=fe)
+                mydict = {}
+                if hasflux==False:
+                    daz, delev, tau,\
+                    good, medium, bad = redpnt(pointing, fe=fe, doPrint=False, doReturn=True)
+                    mydict = {'source':pointing_dict[pointing]['source'],
+                              'daz':daz,
+                              'delev':delev,
+                              'tau':tau,
+                              'good':good,
+                              'medium':medium,
+                              'bad':bad}
                 else:
-                    redpnt(pointing, fe=fe)
+                    daz, delev, tau,\
+                    good, medium, bad,\
+                    obsflux, expflux, coup,\
+                    sensJy, sensK = redcal(pointing, fe=fe, doPrint=False, doReturn=True)
+                    mydict = {'source':pointing_dict[pointing]['source'],
+                              'daz':daz,
+                              'delev':delev,
+                              'tau':tau,
+                              'good':good,
+                              'medium':medium,
+                              'bad':bad,
+                              'obsflux':obsflux,
+                              'expflux':expflux,
+                              'coup':coup,
+                              'sensJy':sensJy,
+                              'sensK':sensK}
 
                 # stop alarm if worked
                 temp.alarm(0)
 
+                # Crash reduct if failed
+                if good == -1:
+                    raise ValueError("Failed computing good, medium and bad phases. Try getPhi(%s, fe='%s') and debug..."%(pointing, fe))
+
                 # evaluate calibration
-                resulttext, resultcolor = __watchdog_evaluate_telcalibration(pointing, fe=fe, isPointing=True, hasflux=hasflux)
+                resulttext, resultcolor = __watchdog_evaluate_telcalibration(pointing, fe=fe,
+                                                                             isPointing=True, hasflux=hasflux,
+                                                                             dict=mydict)
 
                 # print result text
                 __watchdog_announce(resulttext)
 
                 # write to donelist
-                __watchdog_write_to_donelist(pointing, fe=fe, caltype='Pointing')
+                point_type = 'Pointing' if hasflux == False else 'Calibrator'
+                __watchdog_write_to_donelist(pointing, fe=fe, caltype=point_type)
 
                 # display result text in figure if requested
                 if doPlot and fig is not None:
