@@ -138,7 +138,7 @@ class NotKIDCalError(Exception):
 # =============================================================================
 # MPL figure functions
 # =============================================================================
-def __watchdog_figure_ensure(figsize=(8,8)):
+def __watchdog_figure_ensure(figsize=(10,10)):
     """ Ensures global MPL watchdog figure exists and is ready to plot """
 
     global __watchdog_MPL_figure
