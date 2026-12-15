@@ -787,12 +787,13 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', dict={}, warningcolor='yellow')
     absoffset = (daz**2 + delev**2)**0.5
 
     # initiate message
-    message  = "############################################\n"
+    message  = ""
+    #message += "############################################\n"
     message += "Phase setting\n"
     message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f\n"%(good, medium, bad)
-    message += "\n\n"
+    message += "\n"
     message += "apecs> pcorr %5.1f, %5.1f \n"%(daz, delev)
-    message += "############################################\n"
+   # message += "############################################\n"
     
     # initiate warnings
     messagewarnings = ''
@@ -835,17 +836,18 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     percentage = 100.*obsflux/expflux
 
     # initiate message
-    message  = "############################################\n"
+    message  = ""
+    #message += "############################################\n"
     message += "Phase setting\n"
     message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f\n"%(good, medium, bad)
-    message += "\n\n"
+    message += "\n"
     message += "Calibration info on %s\n"%source
     message += "FLUX:        %5.2f Jy [expected: %.2f Jy, %.2f percent]\n"%(obsflux, expflux, percentage)
     message += "COUPLING:    %5.1f Jy/K\n"%coup
     message += "SENSITIVITY: %5.1f mJy sqrt(s) [%5.1f mK sqrt(s)]\n"%(sensJy, sensK)
-    message += "\n\n"
+    message += "\n"
     message += "apecs> pcorr %5.1f, %5.1f \n"%(daz, delev)
-    message += "############################################\n"
+    #message += "############################################\n"
     
     # initiate warnings
     messagewarnings = ''
