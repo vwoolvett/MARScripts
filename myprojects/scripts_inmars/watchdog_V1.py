@@ -1567,7 +1567,7 @@ def __watchdog_reduce_WireScan_list(wscan_list, fe='LFA', timeout=60, overwrite=
 
 
 
-def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False):
+def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', timeout=60, doPlot=True, fig=None, skipall=False, writecals=True):
     import signal as temp
     fe = str.upper(fe)
 
@@ -1625,10 +1625,16 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
                               'medium':medium,
                               'bad':bad}
                 else:
+                    if writecals==True:
+                        if os.path.exists('./CalFiles/')==False:
+                            os.makedirs('./CalFiles/')
+                        outtxt = './CalFiles/fluxcal_%s.csv'
+                    else:
+                        outtxt = None
                     daz, delev, tau,\
                     good, medium, bad,\
                     obsflux, expflux, coup,\
-                    sensJy, sensK = redcal(pointing, fe=fe, doPrint=False, doReturn=True)
+                    sensJy, sensK = redcal(pointing, fe=fe, doPrint=False, doReturn=True, outtxt=outtxt)
                     mydict = {'source':pointing_dict[pointing]['source'],
                               'daz':daz,
                               'delev':delev,
