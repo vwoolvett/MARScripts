@@ -840,7 +840,7 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f\n"%(good, medium, bad)
     message += "--------------------------------------------\n"
     message += "FLUX %s:  %7.2f Jy [expected: %7.2f Jy, %6.2f percent]\n"%(source, obsflux, expflux, percentage)
-    message += "COUPLING: %5.1f Jy/K\n"&coup
+    message += "COUPLING: %5.1f Jy/K\n"%coup
     message += "SENSITIVITY: %5.1f mJy sqrt(s) [%5.1f mK sqrt(s)]\n"%(sensJy, sensK)
     message += "--------------------------------------------\n"
     message += "# pcorr %5.1f, %5.1f \n"%(daz, delev)
@@ -1642,7 +1642,7 @@ def __watchdog_reduce_Pointing_list(pointing_list, pointing_dict, fe='LFA', time
 
                 # Crash reduct if failed
                 if good == -1:
-                    raise ValueError("Failed computing good, medium and bad phases. Try getPhi(%s, fe='%s') and debug..."%(pointing, fe))
+                    raise ValueError("Failed computing good, medium and bad phases. Try getPhi(%i, fe='%s') and debug..."%(pointing, fe))
 
                 # evaluate calibration
                 resulttext, resultcolor = __watchdog_evaluate_telcalibration(pointing, fe=fe,
