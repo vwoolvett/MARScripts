@@ -321,8 +321,9 @@ def __watchdog_openPGP():
         __watchdog_closePGP()
         DeviceHandler.openDev()
     else:
-        DeviceHandler.selectDev(1)
-    
+        if DeviceHandler.CurrentDev != 1:
+            DeviceHandler.selectDev(1)
+
 
 
 
