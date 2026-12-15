@@ -790,19 +790,19 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', dict={}, warningcolor='yellow')
     message  = ""
     #message += "############################################\n"
     message += "Phase setting\n"
-    message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f\n"%(good, medium, bad)
+    message += "Good: %4.1f - Medium: %4.1f - Bad: %4.1f\n"%(good, medium, bad)
     message += "\n"
-    message += "apecs> pcorr %5.1f, %5.1f \n"%(daz, delev)
+    message += "apecs> pcorr %4.1f, %4.1f \n"%(daz, delev)
    # message += "############################################\n"
     
     # initiate warnings
     messagewarnings = ''
 
     # Pointing checks
-    if bad > 25.:
-        messagewarnings += "Warning: bad phases (%.1f percent) are more than 25 percent!\n"%bad
-    if absoffset > 10.:
-        messagewarnings += "Warning: absolute offset (%.1f arcsec) is more than 10 arcsec!\n"%absoffset
+    if bad > 10.:
+        messagewarnings += "Warning: bad phases (%.1f percent) are more than 10 percent!\n"%bad
+    if absoffset > 15.:
+        messagewarnings += "Warning: absolute offset (%.1f arcsec) is more than 15 arcsec!\n"%absoffset
 
     # Final
     message = message.strip('\n')
@@ -839,24 +839,24 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     message  = ""
     #message += "############################################\n"
     message += "Phase setting\n"
-    message += "Good: %5.1f - Medium: %5.1f - Bad: %5.1f\n"%(good, medium, bad)
+    message += "Good: %4.1f - Medium: %4.1f - Bad: %4.1f\n"%(good, medium, bad)
     message += "\n"
     message += "Calibration info on %s\n"%source
-    message += "FLUX:        %5.2f Jy [expected: %.2f Jy, %.2f percent]\n"%(obsflux, expflux, percentage)
+    message += "FLUX:        %5.2f Jy   [expected: %5.2f Jy, %5.2f percent]\n"%(obsflux, expflux, percentage)
     message += "COUPLING:    %5.1f Jy/K\n"%coup
     message += "SENSITIVITY: %5.1f mJy sqrt(s) [%5.1f mK sqrt(s)]\n"%(sensJy, sensK)
     message += "\n"
-    message += "apecs> pcorr %5.1f, %5.1f \n"%(daz, delev)
+    message += "apecs> pcorr %4.1f, %4.1f \n"%(daz, delev)
     #message += "############################################\n"
     
     # initiate warnings
     messagewarnings = ''
 
     # Pointing checks
-    if bad > 25.:
-        messagewarnings += "Warning: bad phases (%.1f percent) are more than 25 percent!\n"%bad
-    if absoffset > 10.:
-        messagewarnings += "Warning: absolute offset (%.1f arcsec) is more than 10 arcsec!\n"%absoffset
+    if bad > 10.:
+        messagewarnings += "Warning: bad phases (%.1f percent) are more than 10 percent!\n"%bad
+    if absoffset > 15.:
+        messagewarnings += "Warning: absolute offset (%.1f arcsec) is more than 15 arcsec!\n"%absoffset
 
     # Calibration checks
     if percentage<75. or percentage>125.:
