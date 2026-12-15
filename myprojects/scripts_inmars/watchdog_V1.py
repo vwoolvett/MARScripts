@@ -901,7 +901,7 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
     if len(ind) > 0:
         meanResult = 0.0
         sumw = 0.0
-        for i in range(len(ind)):
+        for i in range(len(fval)):
             if i in ind:
                 # worked
                 w = 1/ferr[i]**2
