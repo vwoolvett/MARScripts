@@ -138,7 +138,7 @@ class NotKIDCalError(Exception):
 # =============================================================================
 # MPL figure functions
 # =============================================================================
-def __watchdog_figure_ensure():
+def __watchdog_figure_ensure(figsize=(8,8)):
     """ Ensures global MPL watchdog figure exists and is ready to plot """
 
     global __watchdog_MPL_figure
@@ -146,7 +146,7 @@ def __watchdog_figure_ensure():
 
     # if unassigned
     if __watchdog_MPL_figure==None:
-        __watchdog_MPL_figure = plt.figure(figsize=(10,10))
+        __watchdog_MPL_figure = plt.figure(figsize=figsize)
         __watchdog_MPL_figure.canvas.set_window_title(figtitle)
         __watchdog_MPL_figure.show()
         plt.pause(0.1)
