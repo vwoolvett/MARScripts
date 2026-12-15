@@ -890,6 +890,7 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
     ferr = np.array([dict['flux'][1], dict['FWHM'][1], dict['elli'][1]])
     options = ['peak flux', 'FWHM', 'Ellipticity']
     ind = np.where(ferr > 0.0)[0]
+    print(ind)
 
     # initiate message
     message = ''
@@ -901,7 +902,7 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
         meanResult = 0.0
         sumw = 0.0
         for i in range(len(ind)):
-            if i in ind:  
+            if i in ind:
                 # worked
                 w = 1/ferr[i]**2
                 meanResult += fval[i]*w
