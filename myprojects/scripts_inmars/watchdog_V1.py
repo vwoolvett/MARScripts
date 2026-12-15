@@ -842,8 +842,8 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     message += "Good: %4.1f - Medium: %4.1f - Bad: %4.1f\n"%(good, medium, bad)
     message += "\n"
     message += "Calibration info on %s\n"%source
-    message += "OBS. FLUX:   %6.2f Jy\n"%obsflux
-    message += "EXP. FLUX:   %6.2f Jy, %5.2f percent\n"%(expflux, percentage)
+    message += "FLUX:        %6.2f Jy [expected: %6.2f Jy]\n"%(obsflux, expflux)
+    message += "FLUX EFF:    %6.2f percent\n"%percentage
     message += "COUPLING:    %6.2f Jy/K\n"%coup
     message += "SENSITIVITY: %6.2f mJy sqrt(s)\n"%sensJy
     message += "T-SENS:      %6.2f mK sqrt(s)\n"%sensK
