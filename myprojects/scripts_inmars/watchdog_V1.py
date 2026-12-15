@@ -812,7 +812,7 @@ def __watchdog_evaluate_Pointing(scan, fe='LFA', dict={}, warningcolor='yellow')
     message = myheader + '\n\n' + message
 
     if len(messagewarnings)>0:
-        message += '\n' + messagewarnings
+        message += '\n\n' + messagewarnings
     
     return message, resultcolor
 
@@ -869,7 +869,7 @@ def __watchdog_evaluate_Calibrator(scan, fe='LFA', dict={}, warningcolor='yellow
     message = myheader + '\n\n' + message
 
     if len(messagewarnings)>0:
-        message += '\n' + messagewarnings
+        message += '\n\n' + messagewarnings
     
     return message, resultcolor
 
@@ -898,7 +898,7 @@ def __watchdog_evaluate_Focus(scan, fe='LFA', dict={}, warningcolor='yellow'):
     message = myheader + '\n\n' + message
 
     if len(messagewarnings)>0:
-        message += '\n' + messagewarnings
+        message += '\n\n' + messagewarnings
     
     return message, resultcolor
 
