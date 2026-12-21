@@ -1165,9 +1165,9 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                             thisfe = ('NOT AMKID!'.ljust(12) + ' | ')
 
                     if key == 'Command':
-                        command = (line[4:-6].ljust(20) + ' | ')
+                        command = (line[4:-6].ljust(40) + ' | ')
                         # only add first 12 characters
-                        command = command[:20] + ' | '              # 5
+                        command = command[:40] + ' | '              # 5
 
                     if key == 'Scan duration':
                         duration = (line[4:-6].ljust(8) + ' | ')    # 6
