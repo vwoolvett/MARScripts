@@ -1165,9 +1165,9 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                             thisfe = ('NOT AMKID!'.ljust(12) + ' | ')
 
                     if key == 'Command':
-                        command = (line[4:-6].ljust(40) + ' | ')
+                        command = (line[4:-6].ljust(12) + ' | ')
                         # only add first 12 characters
-                        command = command[:40] + ' | '              # 5
+                        command = command[:12] + ' | '              # 5
 
                     if key == 'Scan duration':
                         duration = (line[4:-6].ljust(8) + ' | ')    # 6
@@ -1182,6 +1182,9 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 
                 start = False
 
+                # Additional condition to avoid reducing kid searches
+                isKidSearch = scanIsKidSearch(scan_int, fe=fe)
+
                 # If it is a KID calibration
                 if (('calibrate(' in command) or ('beamscan(' in command))\
                     and 'go(' not in command\
@@ -1189,8 +1192,15 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                     and fe in thisfe\
                     and 'OK' in status:
 
+                    # if it is kid search, ignore and mention
+                    if '-999' not in duration and scan_int not in blacklist\
+                        and isKidSearch==True:
+                        message += 'is KID search'.ljust(15) + ' | '
+                        message += comment
+
                     # and is finished and not in blacklist, consider it
-                    if '-999' not in duration and scan_int not in blacklist:
+                    elif '-999' not in duration and scan_int not in blacklist\
+                         and isKidSearch==False:
                         message += 'SCAN CONSIDERED'.ljust(15) + ' | '
                         message += comment
                         calscanlist.append(scan_int)
@@ -1201,7 +1211,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 
                     # if is finished but blacklisted, mention
                     elif '-999' not in duration and scan_int in blacklist:
-                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
+                        message += 'IN BLACKLIST'.ljust(15) + ' | '
                         message += comment
 
                     # if ongoing, don't add
@@ -1236,7 +1246,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 
                     # if is finished but blacklisted, mention
                     elif '-999' not in duration and scan_int in blacklist:
-                        message += 'REDUCTION ERROR'.ljust(15) + ' | '
+                        message += 'IN BLACKLIST'.ljust(15) + ' | '
                         message += comment
 
                     # if is finished and already done, mention
