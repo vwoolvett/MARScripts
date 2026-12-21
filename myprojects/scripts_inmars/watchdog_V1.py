@@ -1191,10 +1191,13 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
 
                     # Additional condition to avoid reducing kid searches
                     isKidSearch = False
-                    try:
-                        isKidSearch = scanIsKidSearch(scan_int, fe=fe)
-                    except:
+                    if 'beamscan(' in command:
                         isKidSearch = False
+                    else:
+                        try:
+                            isKidSearch = scanIsKidSearch(scan_int, fe=fe)
+                        except:
+                            isKidSearch = False  # try to reduce anyways
 
                     # if it is kid search, ignore and mention
                     if '-999' not in duration and scan_int not in blacklist\
