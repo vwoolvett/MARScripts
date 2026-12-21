@@ -383,31 +383,32 @@ badscans.sort()
 badscansremoved = []
 
 # Create bad scans file if it does not exist
-if not os.path.exists('DO_NOT_DELETE_badscans.txt'):
-    with open('DO_NOT_DELETE_badscans.txt', 'w') as f:
+badscanfile = '.DO_NOT_DELETE_badscans.txt'
+if not os.path.exists(badscanfile):
+    with open(badscanfile, 'w') as f:
         f.write('# List of bad scans to be removed from ANY reduction\n')
         f.write('# Scan numbers are added below, one per line.\n')
         f.write('# Example:\n')
-        f.write('# 12345\n')
-        f.write('# 12346\n')
-        f.write('# 12347\n')
+        f.write('# 12345, LFA\n')
+        f.write('# 12346, LFA\n')
+        f.write('# 12347, HFA\n')
 
 # Open bad scans file and write bad scans from badscans list variable but
 # only if they are not already in the file
 if len(badscans) > 0:
-    with open('DO_NOT_DELETE_badscans.txt', 'r') as f:
+    with open(badscanfile, 'r') as f:
         lines = f.readlines()
-        existing_badscans = [int(line.strip()) for line in lines if line.strip().isdigit()]
+        existing_badscans = [int((line.split(',')[0]).strip()) for line in lines if (not line.startswith("#") and  fe in line.split(',')[1])]
 
-    with open('DO_NOT_DELETE_badscans.txt', 'a') as f:
+    with open(badscanfile, 'a') as f:
         for badscan in badscans:
             if badscan not in existing_badscans:
-                f.write("%i\n"%badscan)
+                f.write("%i, %s\n"%(badscan, fe))
 
 # Then read the full list from file
-with open('DO_NOT_DELETE_badscans.txt', 'r') as f:
+with open(badscanfile, 'r') as f:
     lines = f.readlines()
-    badscans_file = [int(line.strip()) for line in lines if line.strip().isdigit()]
+    badscans_file = [int((line.split(',')[0]).strip()) for line in lines if (not line.startswith("#") and  fe in line.split(',')[1])]
     # and sort it
     badscans_file.sort()
 
