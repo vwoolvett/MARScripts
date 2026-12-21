@@ -395,20 +395,27 @@ if not os.path.exists(badscanfile):
 
 # Open bad scans file and write bad scans from badscans list variable but
 # only if they are not already in the file
-if len(badscans) > 0:
-    with open(badscanfile, 'r') as f:
-        lines = f.readlines()
-        existing_badscans = [int((line.split(',')[0]).strip()) for line in lines if (not line.startswith("#") and  fe in line.split(',')[1])]
+with open(badscanfile, 'r') as f:
+    lines = f.readlines()
+    existing_badscans = []
+    for line in lines:
+        if not line.startswith('#'):
+            thisscan = int((line.split(',')[0]).strip())
+            thisfe = (line.split(',')[1]).strip()
+            thissource = (line.split(',')[2]).strip()
+            if source==thissource and fe==thisfe:
+                existing_badscans.append(thisscan)
 
-    with open(badscanfile, 'a') as f:
-        for badscan in badscans:
-            if badscan not in existing_badscans:
-                f.write("%i, %s\n"%(badscan, fe))
+# Write if not there already
+with open(badscanfile, 'a') as f:
+    for badscan in badscans:
+        if badscan not in existing_badscans:
+            f.write("%i, %s, %s\n"%(badscan, fe, source))
 
 # Then read the full list from file
 with open(badscanfile, 'r') as f:
     lines = f.readlines()
-    badscans_file = [int((line.split(',')[0]).strip()) for line in lines if (not line.startswith("#") and  fe in line.split(',')[1])]
+    badscans_file = [int((line.split(',')[0]).strip()) for line in lines if (not line.startswith("#") and fe in line.split(',')[1])]
     # and sort it
     badscans_file.sort()
 
@@ -418,9 +425,6 @@ for badscan in badscans_file:
     if badscan in scans:
         scans.remove(badscan)
         badscansremoved.append(badscan)
-
-# Unfortunately there is no way to unwrite a scan that is removed from badscans
-# variable
 
 # Check removing bads did not leave scans empty
 if len(scans) == 0:
