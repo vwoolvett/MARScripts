@@ -1165,9 +1165,10 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                             thisfe = ('NOT AMKID!'.ljust(12) + ' | ')
 
                     if key == 'Command':
-                        command = (line[4:-6].ljust(100) + ' | ')
+                        command = (line[4:-6].ljust(20) + ' | ')
+                        command_full = line[4:-6]
                         # only add first 12 characters
-                        command = command[:100] + ' | '              # 5
+                        command = command[:20] + ' | '              # 5
 
                     if key == 'Scan duration':
                         duration = (line[4:-6].ljust(8) + ' | ')    # 6
@@ -1194,11 +1195,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                     if 'beamscan(' in command:
                         isKidSearch = False
                     else:
-                        isKidSearch = False
-                        #try:
-                        #    isKidSearch = scanIsKidSearch(scan_int, fe=fe)
-                        #except:
-                        #    isKidSearch = False  # try to reduce anyways
+                        isKidSearch = ('time=[60' in command_full)
 
                     # if it is kid search, ignore and mention
                     if '-999' not in duration and scan_int not in blacklist\
