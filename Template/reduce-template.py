@@ -389,9 +389,9 @@ if not os.path.exists(badscanfile):
         f.write('# List of bad scans to be removed from ANY reduction\n')
         f.write('# Scan numbers are added below, one per line.\n')
         f.write('# Example:\n')
-        f.write('# 12345, LFA\n')
-        f.write('# 12346, LFA\n')
-        f.write('# 12347, HFA\n')
+        f.write('# 12345, LFA, Carina\n')
+        f.write('# 12346, LFA, Mars\n')
+        f.write('# 12347, HFA, M8\n')
 
 # Open bad scans file and write bad scans from badscans list variable but
 # only if they are not already in the file
