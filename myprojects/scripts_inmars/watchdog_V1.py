@@ -1351,7 +1351,7 @@ def __watchdog_reduce_Fsweep_list(fsweep_list, fe='LFA', timeout=60, overwrite=F
                 __watchdog_closePGP()
 
                 # print start text
-                __watchdog_announce(starttext, skip='above')
+                __watchdog_announce(starttext)
 
                 # display start text in figure if requested
                 if doPlot and fig is not None:
