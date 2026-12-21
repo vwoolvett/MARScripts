@@ -1183,7 +1183,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                 start = False
 
                 # Additional condition to avoid reducing kid searches
-                isKidSearch = scanIsKidSearch(scan_int, fe=fe)
+                isKidSearch = False#scanIsKidSearch(scan_int, fe=fe)
 
                 # If it is a KID calibration
                 if (('calibrate(' in command) or ('beamscan(' in command))\
