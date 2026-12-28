@@ -692,7 +692,7 @@ if True:  # Just to indent
                 #    flagC(3353, flag=2)
 
                 # Create map in chosen system and chosen box
-                # where pixsize = BEAM_FWHM / oversamp
+                # where pixsize = BEAM_FWHM / oversamp: 2.5 samples per unsmoothed beam
                 mapping(oversamp=2.5, system=system, sizeX=xsize, sizeY=ysize,
                         limitsZ=[-0.8,1.5], noPlot=True)
                 
