@@ -693,7 +693,7 @@ if True:  # Just to indent
 
                 # Create map in chosen system and chosen box
                 # where pixsize = BEAM_FWHM / oversamp
-                mapping(oversamp=4, system=system, sizeX=xsize, sizeY=ysize,
+                mapping(oversamp=2.5, system=system, sizeX=xsize, sizeY=ysize,
                         limitsZ=[-0.8,1.5], noPlot=True)
                 
                 # Add MJD and integration time to dumped map
@@ -712,7 +712,10 @@ if True:  # Just to indent
                     info('Smoothing copy of map for summary at final resolution...')
                     # copy map and smooth with same kernel as final file
                     m_smooth = copy.deepcopy(m)
-                    __smoothBy(m_smooth, smoothby_deg)
+                    if m_smooth.WCS['CTYPE1'] == 'RA---GLS' or m_smooth.WCS['CTYPE1'] == 'GLON-GLS':
+                        __smoothBy(m_smooth, smoothby_deg)
+                    else:
+                        __smoothBy(m_smooth, smoothby_arcsec)
 
                     # Create smoothed noise map
                     rmsArray = np.where(m_smooth.Weight > 0.0, 1.0 / np.sqrt(m_smooth.Weight), np.NaN)
@@ -828,7 +831,10 @@ if True:  # Just to indent
             print('')
             info('Smoothing co-added map for iteration %i by %.1f"...'%(iter, smoothby_arcsec))
             nativebeam = ms.BeamSize
-            __smoothBy(ms, smoothby_deg)
+            if ms.WCS['CTYPE1'] == 'RA---GLS' or ms.WCS['CTYPE1'] == 'GLON-GLS':
+                __smoothBy(ms, smoothby_deg)
+            else:
+                __smoothBy(ms, smoothby_arcsec)
             newbeam = ms.BeamSize
             print('         Original beam: %.3f"     New beam: %.3f"'%(nativebeam*3600, newbeam*3600))
 
