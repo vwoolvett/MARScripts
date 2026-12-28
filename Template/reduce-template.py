@@ -1,7 +1,7 @@
 # =============================================================================
 # ========================== BEGINNING OF USER INPUT ==========================
 # =============================================================================
-# Last edited by: VWO 21.12.2026
+# Last edited by: VWO 28.12.2026
 
 # ------------------------- OBSERVER or PI mode -------------------------------
 observer    = True          # *NOTE1* True or False
@@ -17,12 +17,12 @@ sizex         = 1.0         # Size of map in DEG for X direction
 sizey         = 1.0         # Size of map in DEG for Y direction
 padding       = 'default'   # *NOTE2* Map padding (DEG): float or [float,float]
 smoothing     = 'default'   # *NOTE3* By how much to smooth final maps (arcsec)
-largest_scale = 'default'   # *NOTE4* Largest recoverable scale (arcmin)       # YET TO IMPLEMENT
-highpass_filt = 'flatten'   # *NOTE4* High-pass filter, 'flatten' or 'delete'  # YET TO IMPLEMENT
 
 # ------------------------- Reduction parameters ------------------------------
 badscans        = []        # Manually exclude bad scans if needed
 niters          = 1         # Number of iters., 1 to 3 (recomm.: 3 + PLANCK)
+largest_scale = 'default'   # *NOTE4* Largest recoverable scale (arcmin)       # YET TO IMPLEMENT
+highpass_filt = 'flatten'   # *NOTE4* High-pass filter, 'flatten' or 'delete'  # YET TO IMPLEMENT
 clip            = -1        # *NOTE5* Sigma clipping level (-1 or >=1.5)
 flagJumps       = False     # Flag spikes: recomm. True if spikes are present
 showsig         = True      # Show example signals after each calibration step
