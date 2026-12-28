@@ -415,7 +415,8 @@ with open(badscanfile, 'a') as f:
 # Then read the full list from file
 with open(badscanfile, 'r') as f:
     lines = f.readlines()
-    badscans_file = [int((line.split(',')[0]).strip()) for line in lines if (not line.startswith("#") and fe in line.split(',')[1])]
+    badscans_file = [int((line.split(',')[0]).strip()) for line in lines if\
+                    (not line.startswith("#") and fe in line.split(',')[1])]
     # and sort it
     badscans_file.sort()
 
