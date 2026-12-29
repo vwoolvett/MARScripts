@@ -147,7 +147,7 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
                         scan = (line[4:-6].ljust(6) + ' | ')
 
                     if key == 'Source':                             # 1 
-                        src = (line[4:-6].ljust(12) + ' | ') 
+                        src = (line[4:-6].ljust(20) + ' | ') 
 
                     if key == 'Scan type':                          # 2
                         scantype = (line[4:-6].ljust(12) + ' | ')
@@ -158,16 +158,16 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
                     if key == 'Frontend-backend':                   # 4
                         thisFeBe = line[4:-6]
                         if FeBedict['HFA'] in thisFeBe:
-                            thisfe = ('LFA + HFA'.ljust(9) + ' | ')
+                            thisfe = ('LFA + HFA'.ljust(12) + ' | ')
                         elif FeBedict['LFA'] in thisFeBe:
-                            thisfe = ('LFA'.ljust(9) + ' | ')
+                            thisfe = ('LFA'.ljust(12) + ' | ')
                         else:
-                            thisfe = ('NOT AMKID!'.ljust(9) + ' | ')
+                            thisfe = ('NOT AMKID!'.ljust(12) + ' | ')
 
                     if key == 'Command':
-                        command = (line[4:-6].ljust(12) + ' | ')
+                        command = (line[4:-6].ljust(20) + ' | ')
                         # only add first 12 characters
-                        command = command[:12] + ' | '              # 5
+                        command = command[:20] + ' | '              # 5
 
                     if key == 'Scan duration':
                         duration = (line[4:-6].ljust(8) + ' | ')    # 6
@@ -201,6 +201,9 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
                     else:
                         message += 'SCAN ONGOING'.ljust(15) + ' | '
                         message += comment
+                else:
+                    message += 'SCAN DISCARDED'.ljust(15) + ' | '
+                    message += comment                    
 
                 # set keys to print
                 if c==0 and len(keys)!=0:
@@ -223,7 +226,8 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
         print(keystoprint)
 
     scitargetlist.sort()
-    info("Number of valid scans on source %s (%s): %i"\
+    print('')
+    info("Number of scans on source %s (%s): %i"\
          %(source, fe, len(scitargetlist)))
     return scitargetlist
 
