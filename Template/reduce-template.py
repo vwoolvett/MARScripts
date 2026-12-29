@@ -12,7 +12,7 @@ source        = 'SrcName'   # As in observing logs, string or list of strings
 nickname      = ''          # Source nickname for files, ''=source or choose
 fe            = 'LFA'       # Frontend, either 'LFA' or 'HFA'
 system        = 'EQ'        # Coordinate system for map, 'EQ', 'GAL' or 'HO'
-center        = [0, 0]      # System's map center in DEG (not required for HO)
+center        = [0.0, 0.0]  # System's map center in DEG (not required for HO)
 sizex         = 1.0         # Size of map in DEG for X direction
 sizey         = 1.0         # Size of map in DEG for Y direction
 padding       = 'default'   # *NOTE2* Map padding (DEG): float or [float,float]
@@ -226,8 +226,9 @@ def __findSciTargetScans(source_list, obslogsdir, fe, verbose=False):
         print('')
 
     scitargetlist.sort()
-    info("Number of scans on source(s) %s (%s): %i"\
-         %(source_list, fe, len(scitargetlist)))
+    info("Sources searched (%s)"%fe)
+    print("%s"%source_list)
+    info("Number of scans on source(s): %i"%len(scitargetlist))
     return scitargetlist
 
 
@@ -537,7 +538,7 @@ if system =='HO':
 # Define standardized "myname" variable for output files
 if nickname == '':
     if len(source_list) == 1:
-        nickname = source[0]  # default if no nickname is given
+        nickname = source_list[0]  # default if no nickname is given
     else:
         raise ValueError('If providing multiple sources, you must provide'+\
                          ' a nickname for the joint reduction!')
