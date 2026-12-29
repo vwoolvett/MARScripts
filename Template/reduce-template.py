@@ -8,8 +8,8 @@ observer    = True          # *NOTE1* True or False
 projcode    = 'auto'        # Project code (automatic ONLY AT APEX)
 
 # ------------------------- Source and map parameters -------------------------
-source        = 'SrcName'   # As in observing logs, or contained in source name
-nickname      = source      # Source nickname for output files, source / string
+source        = 'SrcName'   # As in observing logs, string or list of strings
+nickname      = ''          # Source nickname for files, ''=source or choose
 fe            = 'LFA'       # Frontend, either 'LFA' or 'HFA'
 system        = 'EQ'        # Coordinate system for map, 'EQ', 'GAL' or 'HO'
 center        = [0, 0]      # System's map center in DEG (not required for HO)
@@ -79,7 +79,7 @@ verbose     = False         # print ObsLog scan selection criteria (debugging)
 #           (clip==-1) no clipping.
 
 # *NOTE6*   If scans is empty, attempts to automatically retrieve all scans of
-#           the source specified above from the obslogs directory.
+#           the source(s) specified above from the obslogs directory.
 #           If not reducing at APEX or MPIfR, you must manually input the
 #           obslogs directory and likely set the (raw)data input directory via 
 #           the "indir('directory')" function in mars.
@@ -104,7 +104,7 @@ verbose     = False         # print ObsLog scan selection criteria (debugging)
 # -----------------------------
 # --------- Functions ---------
 # -----------------------------
-def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
+def __findSciTargetScans(source_list, obslogsdir, fe, verbose=False):
     assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
     # no HFA-only mode, so:
     FeBedict = {'LFA': 'AMKID870-AMKID870BE', 'HFA':'AMKID350-AMKID350BE'}
@@ -183,7 +183,7 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
                 start = False
 
                 # this syntax allows to partially write names
-                if source in src:
+                if src in source_list:
                     if  '-999' not in duration:
                         if 'calibrate(' not in command\
                             and 'beamscan(' not in command\
@@ -227,8 +227,8 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
         print('')
 
     scitargetlist.sort()
-    info("Number of scans on source %s (%s): %i"\
-         %(source, fe, len(scitargetlist)))
+    info("Number of scans on source(s) %s (%s): %i"\
+         %(source_list, fe, len(scitargetlist)))
     return scitargetlist
 
 
@@ -397,12 +397,20 @@ if len(scans) == 0 and not os.path.exists(obslogsdir):
                      "obslogs directory...")
 
 # find scans if not provided
+if type(source) == str:
+    source_list = [source]
+elif type(source) == list:
+    source_list = source
+else:
+    assert False, 'Parameter source must be string or list of strings!'
+
 if len(scans) == 0 and os.path.exists(obslogsdir):
-    info('Retrieving source scan numbers from ObsLogs...')
-    scans = __findSciTargetScans(source=source, obslogsdir=obslogsdir, fe=fe,
-                               verbose=verbose)
+    info('Retrieving source(s) scan numbers from ObsLogs...')
+    scans = __findSciTargetScans(source_list=source_list,
+                                 obslogsdir=obslogsdir, fe=fe,
+                                 verbose=verbose)
     if len(scans) == 0:
-        raise ValueError("No scans of source %s (%s) "%(source, fe) +\
+        raise ValueError("No scans of source(s) %s (%s) "%(source_list, fe) +\
                          "found in ObsLogs directory:\n%s"%(obslogsdir))
 
 # sort scans
@@ -417,9 +425,9 @@ if not os.path.exists(badscanfile):
         f.write('# List of bad scans to be removed from ANY reduction\n')
         f.write('# Scan numbers are added below, one per line.\n')
         f.write('# Example:\n')
-        f.write('# 12345, LFA, Carina\n')
-        f.write('# 12346, LFA, Mars\n')
-        f.write('# 12347, HFA, M8\n')
+        f.write('# 12345, LFA\n')
+        f.write('# 12346, LFA\n')
+        f.write('# 12347, HFA\n')
 
 # Open bad scans file and write bad scans from badscans list variable but
 # only if they are not already in the file
@@ -430,15 +438,14 @@ with open(badscanfile, 'r') as f:
         if not line.startswith('#'):
             thisscan = int((line.split(',')[0]).strip())
             thisfe = (line.split(',')[1]).strip()
-            thissource = (line.split(',')[2]).strip()
-            if source==thissource and fe==thisfe:
+            if fe==thisfe:
                 existing_badscans.append(thisscan)
 
 # Write if not there already
 with open(badscanfile, 'a') as f:
     for badscan in badscans:
         if badscan not in existing_badscans:
-            f.write("%i, %s, %s\n"%(badscan, fe, source))
+            f.write("%i, %s\n"%(badscan, fe))
 
 # Then read the full list from file
 with open(badscanfile, 'r') as f:
@@ -529,6 +536,15 @@ if system =='HO':
     ysize = [-deltaY*3600, deltaY*3600]  # arcsec
 
 # Define standardized "myname" variable for output files
+if nickname == '':
+    if len(source_list) == 1:
+        nickname = source[0]  # default if no nickname is given
+    else:
+        raise ValueError('If providing multiple sources, you must provide'+\
+                         ' a nickname for the joint reduction!')
+else:
+    assert type(nickname) == str, 'nickname must be a string!'
+
 myname = str(nickname) + "-" + str(fe) + "-" + str(system)
 if flagJumps:
     myname += "-flagJumps"
@@ -574,7 +590,7 @@ Reduction parameters:
 =====================
 Observer:           %s
 Project code:       %s
-Source:             %s
+Source(s):          %s
 Nickname:           %s
 Frontend:           %s
 Coordinate system:  %s
@@ -589,7 +605,7 @@ Sigmaclip level:    %s
 Flag jumps:         %s
 Number of scans     %s (valid)'''%(observer,
                                    projcode_caps,
-                                   source,
+                                   source_list,
                                    nickname,
                                    fe,
                                    system,
