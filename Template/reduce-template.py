@@ -224,9 +224,9 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
         print('OBSLOG KEYS:')
         print('============')
         print(keystoprint)
+        print('')
 
     scitargetlist.sort()
-    print('')
     info("Number of scans on source %s (%s): %i"\
          %(source, fe, len(scitargetlist)))
     return scitargetlist
