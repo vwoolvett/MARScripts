@@ -182,8 +182,7 @@ def __findSciTargetScans(source_list, obslogsdir, fe, verbose=False):
 
                 start = False
 
-                # this syntax allows to partially write names
-                if src in source_list:
+                if src[:-2].strip() in source_list:
                     if  '-999' not in duration:
                         if 'calibrate(' not in command\
                             and 'beamscan(' not in command\
