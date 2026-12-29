@@ -101,7 +101,9 @@ verbose     = False         # print ObsLog scan selection criteria (debugging)
 # === REDUCTION CODE, DO NOT EDIT BELOW UNLESS YOU KNOW WHAT YOU ARE DOING ====
 # =============================================================================
 
-# ---- Functions ----
+# -----------------------------
+# --------- Functions ---------
+# -----------------------------
 def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
     assert fe=='LFA' or fe=='HFA', 'fe must be LFA or HFA'
     # no HFA-only mode, so:
@@ -109,8 +111,11 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
     febe = FeBedict[fe]
 
     scanlist = []
+    scitargetlist = []
+    messages = []
+
     files = os.listdir(obslogsdir)
-    c=0
+    c = 0  # to stop looking for obslog keys once c=1
     for file in files:
         fullfilename = obslogsdir + file if obslogsdir[-1]=='/'\
                                          else obslogsdir + '/' + file
@@ -177,6 +182,7 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
 
                 start = False
 
+                # this syntax allows to partially write names
                 if source in src:
                     if  '-999' not in duration:
                         if 'calibrate(' not in command\
@@ -187,26 +193,41 @@ def __findSciTargetScans(source, obslogsdir, fe, verbose=False):
                             and 'OK' in status:
                             message += 'SCAN CONSIDERED'.ljust(15) + ' | '
                             message += comment
-                            scanlist.append(scan_int)
+                            # add scan to list to be returned
+                            scitargetlist.append(scan_int)
                         else:
                             message += 'SCAN DISCARDED'.ljust(15) + ' | '
                             message += comment
                     else:
                         message += 'SCAN ONGOING'.ljust(15) + ' | '
                         message += comment
-                    if verbose:
-                        print(message)
 
-        if c==0 and len(keys)!=0 and verbose:
-            print('============')
-            print('OBSLOG KEYS:')
-            print('============')
-            print(keys)
-            c+=1
-    scanlist.sort()
+                # set keys to print
+                if c==0 and len(keys)!=0:
+                    keystoprint = keys
+                    c+=1
+
+                # add scan and message
+                scanlist.append(scan_int)
+                messages.append(message)
+
+    scanarr = np.array(scanlist)
+    order = scanarr.argsort()
+    messages_sorted = [messages[i] for i in order]
+    if verbose:
+        for message in messages_sorted:
+            print(message)
+        print('============')
+        print('OBSLOG KEYS:')
+        print('============')
+        print(keystoprint)
+
+    scitargetlist.sort()
     info("Number of valid scans on source %s (%s): %i"\
-         %(source, fe, len(scanlist)))
-    return scanlist
+         %(source, fe, len(scitargetlist)))
+    return scitargetlist
+
+
 
 def __findProjectCode(projectcode='auto'):
     # Find project code if at APEX
@@ -223,7 +244,6 @@ def __findProjectCode(projectcode='auto'):
                         "\nIf you are at APEX, log in with a project"+\
                         " account and re-run script. If you are not at APEX"+\
                         ", you must manually set the project code variable.")
-
     else:
         myprojectcode = projectcode
         # remove slash if present for some reason
@@ -234,8 +254,9 @@ def __findProjectCode(projectcode='auto'):
            len(myprojectcode.split('-')) != 4:
             raise ValueError("STOPPING SCRIPT: string '%s'"%(myprojectcode)+\
                              " is not a project code.")
-
     return myprojectcode
+
+
 
 def max_projection(A, B, max_angle=15.0):
     """
@@ -255,6 +276,7 @@ def max_projection(A, B, max_angle=15.0):
     ]
 
     return max(projections)
+
 
 
 def calculate_padding(dX, dY, dC=15./60., max_angle=15.0):
@@ -303,6 +325,8 @@ def calculate_padding(dX, dY, dC=15./60., max_angle=15.0):
     padY += 0.05
 
     return padX, padY
+
+
 
 # -----------------------------
 # ---- Beginning of script ----
@@ -577,9 +601,10 @@ Number of scans     %s (valid)'''%(observer,
                                    nscans)
 )
 
+# print removed badscans
 if len(badscansremoved) > 0:
-    info('Bad scans removed:')
-    print('         %s'%badscansremoved)
+    print('Bad scans removed:')
+    print('%s'%badscansremoved)
 
 
 # ===========================

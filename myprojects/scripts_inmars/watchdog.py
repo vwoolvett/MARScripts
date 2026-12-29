@@ -1269,8 +1269,8 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
                     message += 'SCAN DISCARDED'.ljust(15) + ' | '
                     message += comment
 
-                if len(keys) != 0:
-                    keys_toshow = keys
+                if c==0 and len(keys) != 0:
+                    keystoprint = keys
                     c+=1
                 scanlist.append(scan_int)
                 messages.append(message)
@@ -1284,7 +1284,7 @@ def __watchdog_findCalScans(fe='LFA', verbose=False):
         print('============')
         print('OBSLOG KEYS:')
         print('============')
-        print(keys_toshow)
+        print(keystoprint)
 
     calscanlist.sort()
     fsweep_list.sort()
